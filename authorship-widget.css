@@ -1321,6 +1321,10 @@
   border: 1px solid #e5e7eb;
 }
 
+.ae-note-inspector-item-compact {
+  padding: 6px 10px;
+}
+
 .ae-note-inspector-item.ae-note-row-match {
   border-color: #f59e0b;
   background: #fffbeb;
