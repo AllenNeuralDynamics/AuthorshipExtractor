@@ -247,7 +247,7 @@ function getFirstName(name) {
 }
 
 function normalizeRole(r) {
-  return r.toLowerCase().replace(/\s+/g, ' ').replace(/—/g, '–').trim();
+  return r.toLowerCase().replace(/[—-]/g, '–').replace(/\s+/g, ' ').trim();
 }
 
 export function resolveSourceUrl(editHref, sourceFile) {
@@ -361,10 +361,151 @@ function rolesMatch(a, b) {
   return normalizeRole(a) === normalizeRole(b);
 }
 
-function findCreditLevel(author, roleName) {
-  if (!author.credit_levels) return null;
+export function normalizeNoteText(value) {
+  if (value == null) return '';
+  return String(value)
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map(line => line.trimEnd())
+    .join('\n')
+    .trim();
+}
+
+export function findCreditEntry(author, roleName) {
+  if (!author?.credit_levels) return null;
   const found = author.credit_levels.find(cl => rolesMatch(cl.role, roleName));
-  return found ? found.level : null;
+  if (!found) return null;
+  return {
+    ...found,
+    description: normalizeNoteText(found.description),
+  };
+}
+
+function findCreditLevel(author, roleName) {
+  return findCreditEntry(author, roleName)?.level ?? null;
+}
+
+export function getAuthorNotes(author) {
+  if (!author) {
+    return { statement: '', credit: [], sections: [], figures: [], count: 0 };
+  }
+  const statement = normalizeNoteText(author.contribution_statement);
+  const credit = [];
+  for (const cl of author.credit_levels || []) {
+    const description = normalizeNoteText(cl.description);
+    if (description) {
+      credit.push({ role: cl.role, level: cl.level, description });
+    }
+  }
+  const sections = [];
+  for (const sc of author.section_contributions || []) {
+    const description = normalizeNoteText(sc.description);
+    if (description) {
+      sections.push({ section: sc.section, effort: sc.effort, description });
+    }
+  }
+  const figures = [];
+  for (const fc of author.figure_contributions || []) {
+    const description = normalizeNoteText(fc.description);
+    if (description) {
+      figures.push({ figure: fc.figure, description });
+    }
+  }
+  const count = (statement ? 1 : 0) + credit.length + sections.length + figures.length;
+  return { statement, credit, sections, figures, count };
+}
+
+export function noteMatchesQuery(text, query) {
+  const q = normalizeNoteText(query).toLowerCase();
+  if (!q) return false;
+  return normalizeNoteText(text).toLowerCase().includes(q);
+}
+
+export function authorNotesMatchQuery(notes, query) {
+  const q = normalizeNoteText(query).toLowerCase();
+  if (!q || !notes || notes.count === 0) return false;
+  if (notes.statement && notes.statement.toLowerCase().includes(q)) return true;
+  if (notes.credit.some(item => item.description.toLowerCase().includes(q))) return true;
+  if (notes.sections.some(item => item.description.toLowerCase().includes(q))) return true;
+  if (notes.figures.some(item => item.description.toLowerCase().includes(q))) return true;
+  return false;
+}
+
+export function authorMatchesQuery(author, query) {
+  const q = normalizeNoteText(query).toLowerCase();
+  if (!q) return true;
+  if ((author.name || '').toLowerCase().includes(q)) return true;
+  if (author.affiliations) {
+    for (const aff of author.affiliations) {
+      const affStr = typeof aff === 'string' ? aff : (aff.name || aff.id || '');
+      if (affStr.toLowerCase().includes(q)) return true;
+    }
+  }
+  if (author.credit_levels) {
+    for (const cl of author.credit_levels) {
+      if ((cl.role || '').toLowerCase().includes(q)) return true;
+      if (normalizeNoteText(cl.description).toLowerCase().includes(q)) return true;
+    }
+  }
+  if (author.section_contributions) {
+    for (const sc of author.section_contributions) {
+      if ((sc.section || '').toLowerCase().includes(q)) return true;
+      if (normalizeNoteText(sc.description).toLowerCase().includes(q)) return true;
+    }
+  }
+  if (author.figure_contributions) {
+    for (const fc of author.figure_contributions) {
+      if ((fc.figure || '').toLowerCase().includes(q)) return true;
+      if (normalizeNoteText(fc.description).toLowerCase().includes(q)) return true;
+    }
+  }
+  if (normalizeNoteText(author.contribution_statement).toLowerCase().includes(q)) return true;
+  if (author.career_stage && author.career_stage.toLowerCase().includes(q)) return true;
+  return false;
+}
+
+export function collectSectionCellMap(sorted, sectionLabels = {}) {
+  const sectionEfforts = new Map();
+  const sectionOrder = [];
+  function ensureSection(id) {
+    if (!sectionEfforts.has(id)) {
+      sectionEfforts.set(id, new Map());
+      sectionOrder.push(id);
+    }
+  }
+  for (const id of Object.keys(sectionLabels)) ensureSection(id);
+  for (let ai = 0; ai < sorted.length; ai++) {
+    const author = sorted[ai];
+    if (!author.section_contributions) continue;
+    for (const sc of author.section_contributions) {
+      ensureSection(sc.section);
+      const authorMap = sectionEfforts.get(sc.section);
+      if (!authorMap.has(ai)) authorMap.set(ai, []);
+      authorMap.get(ai).push({
+        section: sc.section,
+        effort: sc.effort,
+        description: normalizeNoteText(sc.description),
+      });
+    }
+  }
+  const activeSections = sectionOrder.filter(id => sectionEfforts.get(id).size > 0);
+  return { sectionEfforts, activeSections };
+}
+
+function formatFigureLabel(figId) {
+  return String(figId || '')
+    .replace(/^fig-/, '')
+    .replace(/[-_]/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function getAuthorKey(author) {
+  return author.id || author.name;
+}
+
+function formatLevelLabel(level) {
+  if (!level) return '';
+  return level.charAt(0).toUpperCase() + level.slice(1);
 }
 
 function el(tag, attrs, ...children) {
@@ -385,7 +526,7 @@ function el(tag, attrs, ...children) {
   return e;
 }
 
-// ─── Author hover popover ───────────────────────────────────────
+// ─── Author & contribution-note hover popovers ──────────────────
 
 let _popoverEl = null;
 let _popoverTimeout = null;
@@ -398,18 +539,19 @@ function ensurePopoverStyles() {
   style.id = 'ae-popover-styles';
   style.textContent = `
     .ae-popover {
-      position: fixed; z-index: 10000; width: 260px;
-      background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
+      position: fixed; z-index: 10000; width: 260px; max-width: calc(100vw - 16px);
+      background: rgba(255,255,255,0.98); backdrop-filter: blur(12px);
       border: 1px solid #e5e7eb; border-radius: 12px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
       padding: 12px; font-family: 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
       font-size: 12px; color: #111827; pointer-events: auto;
       animation: ae-pop-in 0.15s ease-out;
     }
+    .ae-note-popover { width: 320px; }
     @keyframes ae-pop-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
     .ae-popover-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
     .ae-popover-avatar { width:32px; height:32px; border-radius:50%; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .ae-popover-info { min-width:0; }
+    .ae-popover-info { min-width:0; flex:1; }
     .ae-popover-name { font-size:13px; font-weight:600; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .ae-popover-stage { font-size:11px; color:#6b7280; }
     .ae-popover-aff { font-size:11px; color:#6b7280; line-height:1.3; margin-bottom:8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
@@ -419,26 +561,56 @@ function ensurePopoverStyles() {
     .ae-popover-role-equal { background:#a5b4fc; color:#312e81; }
     .ae-popover-role-supporting { background:#e5e7eb; color:#4b5563; }
     .ae-popover-role-more { background:#f3f4f6; color:#6b7280; }
-    .ae-popover-stats { display:flex; gap:12px; font-size:10px; color:#9ca3af; border-top:1px solid #f3f4f6; padding-top:6px; }
+    .ae-popover-stats { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; font-size:10px; color:#9ca3af; border-top:1px solid #f3f4f6; padding-top:6px; }
+    .ae-popover-notes-btn { margin-left:auto; padding:2px 8px; border-radius:9999px; border:1px solid #c7d2fe; background:#eef2ff; color:#4338ca; font-size:10px; font-weight:600; font-family:inherit; cursor:pointer; transition:background 0.15s; }
+    .ae-popover-notes-btn:hover { background:#e0e7ff; }
+    .ae-note-popover-ctx { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid #f3f4f6; font-size:11px; font-weight:600; color:#374151; }
+    .ae-note-popover-body { display:flex; flex-direction:column; gap:8px; max-height:210px; overflow-y:auto; }
+    .ae-note-popover-entry { display:flex; flex-direction:column; gap:3px; }
+    .ae-note-popover-text { margin:0; font-size:12px; line-height:1.45; color:#1f2937; white-space:pre-line; overflow-wrap:anywhere; }
+    .ae-note-popover-hint { margin-top:8px; padding-top:6px; border-top:1px solid #f3f4f6; font-size:10px; color:#9ca3af; }
     @media (prefers-reduced-motion:reduce) { .ae-popover { animation:none; } }
-    html[data-theme="dark"] .ae-popover { background:rgba(31,41,55,0.97); border-color:#4b5563; box-shadow:0 8px 24px rgba(0,0,0,0.3),0 2px 8px rgba(0,0,0,0.2); color:#e5e7eb; }
-    html[data-theme="dark"] .ae-popover-name { color:#f3f4f6; }
-    html[data-theme="dark"] .ae-popover-stage { color:#9ca3af; }
-    html[data-theme="dark"] .ae-popover-aff { color:#9ca3af; }
-    html[data-theme="dark"] .ae-popover-role-equal { background:#4338ca; color:#c7d2fe; }
-    html[data-theme="dark"] .ae-popover-role-supporting { background:#4b5563; color:#d1d5db; }
-    html[data-theme="dark"] .ae-popover-role-more { background:#374151; color:#9ca3af; }
-    html[data-theme="dark"] .ae-popover-stats { color:#9ca3af; border-top-color:#374151; }
+    html[data-theme="dark"] .ae-popover, .ae-popover.ae-popover-dark { background:rgba(31,41,55,0.98); border-color:#4b5563; box-shadow:0 8px 24px rgba(0,0,0,0.35),0 2px 8px rgba(0,0,0,0.25); color:#e5e7eb; }
+    html[data-theme="dark"] .ae-popover-name, .ae-popover.ae-popover-dark .ae-popover-name { color:#f3f4f6; }
+    html[data-theme="dark"] .ae-popover-stage, .ae-popover.ae-popover-dark .ae-popover-stage { color:#9ca3af; }
+    html[data-theme="dark"] .ae-popover-aff, .ae-popover.ae-popover-dark .ae-popover-aff { color:#9ca3af; }
+    html[data-theme="dark"] .ae-popover-role-lead, .ae-popover.ae-popover-dark .ae-popover-role-lead { background:#6366f1; color:#fff; }
+    html[data-theme="dark"] .ae-popover-role-equal, .ae-popover.ae-popover-dark .ae-popover-role-equal { background:#4338ca; color:#c7d2fe; }
+    html[data-theme="dark"] .ae-popover-role-supporting, .ae-popover.ae-popover-dark .ae-popover-role-supporting { background:#4b5563; color:#d1d5db; }
+    html[data-theme="dark"] .ae-popover-role-more, .ae-popover.ae-popover-dark .ae-popover-role-more { background:#374151; color:#9ca3af; }
+    html[data-theme="dark"] .ae-popover-stats, .ae-popover.ae-popover-dark .ae-popover-stats { color:#9ca3af; border-top-color:#374151; }
+    html[data-theme="dark"] .ae-popover-notes-btn, .ae-popover.ae-popover-dark .ae-popover-notes-btn { background:#312e81; border-color:#4338ca; color:#c7d2fe; }
+    html[data-theme="dark"] .ae-popover-notes-btn:hover, .ae-popover.ae-popover-dark .ae-popover-notes-btn:hover { background:#3730a3; }
+    html[data-theme="dark"] .ae-note-popover-ctx, .ae-popover.ae-popover-dark .ae-note-popover-ctx { border-bottom-color:#374151; color:#e5e7eb; }
+    html[data-theme="dark"] .ae-note-popover-text, .ae-popover.ae-popover-dark .ae-note-popover-text { color:#e5e7eb; }
+    html[data-theme="dark"] .ae-note-popover-hint, .ae-popover.ae-popover-dark .ae-note-popover-hint { border-top-color:#374151; color:#9ca3af; }
   `;
   document.head.appendChild(style);
 }
 
-function attachAuthorPopover(element, author) {
+function positionPopover(pop, anchor) {
+  const rect = anchor.getBoundingClientRect();
+  const popRect = pop.getBoundingClientRect();
+  let top = rect.bottom + 6;
+  let left = rect.left + rect.width / 2 - popRect.width / 2;
+
+  if (left < 8) left = 8;
+  if (left + popRect.width > window.innerWidth - 8) left = window.innerWidth - 8 - popRect.width;
+  if (top + popRect.height > window.innerHeight - 8) {
+    top = rect.top - popRect.height - 6;
+  }
+  if (top < 8) top = 8;
+
+  pop.style.top = top + 'px';
+  pop.style.left = left + 'px';
+}
+
+function attachAuthorPopover(element, author, options = {}) {
   element.style.cursor = 'pointer';
   element.addEventListener('mouseenter', () => {
     clearTimeout(_popoverTimeout);
     _popoverTimeout = setTimeout(() => {
-      if (element.isConnected) showPopover(element, author);
+      if (element.isConnected) showPopover(element, author, options);
     }, 250);
   });
   element.addEventListener('mouseleave', () => {
@@ -447,10 +619,11 @@ function attachAuthorPopover(element, author) {
   });
 }
 
-function showPopover(anchor, author) {
+function showPopover(anchor, author, options = {}) {
   hidePopover();
   ensurePopoverStyles();
-  const pop = el('div', { className: 'ae-popover' });
+  const dark = typeof options.isDark === 'function' ? options.isDark() : Boolean(options.isDark);
+  const pop = el('div', { className: `ae-popover ${dark ? 'ae-popover-dark' : ''}` });
   pop.addEventListener('mouseenter', () => clearTimeout(_popoverTimeout));
   pop.addEventListener('mouseleave', () => {
     clearTimeout(_popoverTimeout);
@@ -491,32 +664,99 @@ function showPopover(anchor, author) {
   // Stats row
   const secs = (author.section_contributions || []).length;
   const figs = (author.figure_contributions || []).length;
-  if (credits.length || secs || figs) {
+  const notes = getAuthorNotes(author);
+  if (credits.length || secs || figs || notes.count) {
     const stats = el('div', { className: 'ae-popover-stats' });
-    if (credits.length) stats.appendChild(el('span', {}, `${credits.length} roles`));
-    if (secs) stats.appendChild(el('span', {}, `${secs} sections`));
-    if (figs) stats.appendChild(el('span', {}, `${figs} figures`));
+    if (credits.length) stats.appendChild(el('span', {}, `${credits.length} role${credits.length === 1 ? '' : 's'}`));
+    if (secs) stats.appendChild(el('span', {}, `${secs} section${secs === 1 ? '' : 's'}`));
+    if (figs) stats.appendChild(el('span', {}, `${figs} figure${figs === 1 ? '' : 's'}`));
+    if (notes.count) {
+      if (typeof options.onInspectAuthor === 'function') {
+        stats.appendChild(el('button', {
+          type: 'button',
+          className: 'ae-popover-notes-btn',
+          onClick: (e) => {
+            e.stopPropagation();
+            hidePopover();
+            options.onInspectAuthor(author);
+          },
+        }, `${notes.count} note${notes.count === 1 ? '' : 's'} →`));
+      } else {
+        stats.appendChild(el('span', {}, `${notes.count} note${notes.count === 1 ? '' : 's'}`));
+      }
+    }
     pop.appendChild(stats);
   }
 
   document.body.appendChild(pop);
   _popoverEl = pop;
+  positionPopover(pop, anchor);
+}
 
-  // Position relative to anchor
-  const rect = anchor.getBoundingClientRect();
-  const popRect = pop.getBoundingClientRect();
-  let top = rect.bottom + 6;
-  let left = rect.left + rect.width / 2 - popRect.width / 2;
+function attachNotePopover(element, getPayload, options = {}) {
+  element.addEventListener('mouseenter', () => {
+    clearTimeout(_popoverTimeout);
+    _popoverTimeout = setTimeout(() => {
+      if (element.isConnected) showNotePopover(element, getPayload(), options);
+    }, 180);
+  });
+  element.addEventListener('mouseleave', () => {
+    clearTimeout(_popoverTimeout);
+    _popoverTimeout = setTimeout(hidePopover, 180);
+  });
+}
 
-  // Keep within viewport
-  if (left < 8) left = 8;
-  if (left + popRect.width > window.innerWidth - 8) left = window.innerWidth - 8 - popRect.width;
-  if (top + popRect.height > window.innerHeight - 8) {
-    top = rect.top - popRect.height - 6;
+function showNotePopover(anchor, payload, options = {}) {
+  if (!payload || !payload.entries?.length) return;
+  hidePopover();
+  ensurePopoverStyles();
+  const dark = typeof options.isDark === 'function' ? options.isDark() : Boolean(options.isDark);
+  const pop = el('div', { className: `ae-popover ae-note-popover ${dark ? 'ae-popover-dark' : ''}` });
+  pop.addEventListener('mouseenter', () => clearTimeout(_popoverTimeout));
+  pop.addEventListener('mouseleave', () => {
+    clearTimeout(_popoverTimeout);
+    _popoverTimeout = setTimeout(hidePopover, 150);
+  });
+
+  const header = el('div', { className: 'ae-popover-header' });
+  header.appendChild(buildHtmlAvatar(payload.author, 'ae-popover-avatar', { width: '26px', height: '26px', fontSize: '10px' }));
+  const info = el('div', { className: 'ae-popover-info' });
+  info.appendChild(el('div', { className: 'ae-popover-name' }, payload.author.name));
+  header.appendChild(info);
+  if (payload.entries.length === 1 && payload.entries[0].level) {
+    header.appendChild(el('span', {
+      className: `ae-popover-role ae-popover-role-${payload.entries[0].level}`,
+    }, formatLevelLabel(payload.entries[0].level)));
+  }
+  pop.appendChild(header);
+
+  const ctx = el('div', { className: 'ae-note-popover-ctx' });
+  if (payload.icon) ctx.appendChild(el('span', { 'aria-hidden': 'true' }, payload.icon));
+  ctx.appendChild(el('span', {}, payload.label));
+  pop.appendChild(ctx);
+
+  const body = el('div', { className: 'ae-note-popover-body' });
+  for (const entry of payload.entries) {
+    if (!entry.description) continue;
+    const item = el('div', { className: 'ae-note-popover-entry' });
+    if (payload.entries.length > 1 && entry.level) {
+      item.appendChild(el('span', {
+        className: `ae-popover-role ae-popover-role-${entry.level}`,
+        style: { alignSelf: 'flex-start' },
+      }, formatLevelLabel(entry.level)));
+    }
+    item.appendChild(el('p', { className: 'ae-note-popover-text' }, entry.description));
+    body.appendChild(item);
+  }
+  pop.appendChild(body);
+
+  if (!payload.isPinned) {
+    pop.appendChild(el('div', { className: 'ae-note-popover-hint' }, 'Click dot to pin note below'));
   }
 
-  pop.style.top = top + 'px';
-  pop.style.left = left + 'px';
+  document.body.appendChild(pop);
+  _popoverEl = pop;
+  positionPopover(pop, anchor);
 }
 
 function hidePopover() {
@@ -654,25 +894,49 @@ function render({ model, el: rootEl }) {
   let cachedLayout = null; // { key, positions: [{x,y}] } — reused across ego-mode transitions
   let selectedIdx = null; // ego-centric view: index of clicked/selected author
   let selectedGroup = null; // { members: Set<idx>, label: string } — group selection from legend click
+  let matrixSelection = null; // { tab: 'matrix'|'sections', mode: 'cell'|'row', rowKey: string, authorKey?: string }
+  const expandedProfiles = new Set(); // author keys whose notes are expanded in Profiles
+  const collapsedDuringSearch = new Set(); // author keys explicitly collapsed while search auto-expanded them
 
-  // Search highlight: matches name, institution, or CRediT role
+  function resetDatasetUiState() {
+    hidePopover();
+    matrixSelection = null;
+    selectedIdx = null;
+    selectedGroup = null;
+    expandedProfiles.clear();
+    collapsedDuringSearch.clear();
+  }
+
+  function openAuthorInProfiles(author) {
+    const key = getAuthorKey(author);
+    hidePopover();
+    expanded = true;
+    activeTab = 'profiles';
+    matrixSelection = null;
+    expandedProfiles.add(key);
+    collapsedDuringSearch.delete(key);
+    rerender();
+    requestAnimationFrame(() => {
+      const card = [...rootEl.querySelectorAll('.ae-profile-card')]
+        .find(node => node.dataset.authorKey === key);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        card.classList.add('ae-profile-card-focused');
+        setTimeout(() => card.classList.remove('ae-profile-card-focused'), 1400);
+      }
+    });
+  }
+
+  function bindAuthorPopover(element, author) {
+    attachAuthorPopover(element, author, {
+      isDark: () => isDark,
+      onInspectAuthor: openAuthorInProfiles,
+    });
+  }
+
+  // Search highlight: matches name, institution, role, section, or contribution note
   function matchesSearch(author, query) {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    if (author.name.toLowerCase().includes(q)) return true;
-    if (author.affiliations) {
-      for (const aff of author.affiliations) {
-        const affStr = typeof aff === 'string' ? aff : (aff.name || aff.id || '');
-        if (affStr.toLowerCase().includes(q)) return true;
-      }
-    }
-    if (author.credit_levels) {
-      for (const cl of author.credit_levels) {
-        if (cl.role.toLowerCase().includes(q)) return true;
-      }
-    }
-    if (author.career_stage && author.career_stage.toLowerCase().includes(q)) return true;
-    return false;
+    return authorMatchesQuery(author, query);
   }
 
   // Returns a Set of indices into the sorted array that match search
@@ -709,6 +973,7 @@ function render({ model, el: rootEl }) {
     const activeAuthors = getActiveAuthors();
     const sorted = sortAuthors(activeAuthors, sortKey);
     const highlightSet = getHighlightedSet(sorted); // null if no search
+    const totalNotes = sorted.reduce((sum, a) => sum + getAuthorNotes(a).count, 0);
 
     const container = el('div', { className: `ae-widget ${expanded ? '' : 'ae-collapsed'} ${isDark ? 'ae-dark' : ''}` });
 
@@ -740,7 +1005,7 @@ function render({ model, el: rootEl }) {
         rowAuthors.forEach((author) => {
           const avatar = buildHtmlAvatar(author, 'ae-cloud-avatar', {});
           avatar.title = author.name;
-          attachAuthorPopover(avatar, author);
+          bindAuthorPopover(avatar, author);
           row.appendChild(avatar);
         });
         cloud.appendChild(row);
@@ -758,7 +1023,7 @@ function render({ model, el: rootEl }) {
       footer.appendChild(el('span', { className: 'ae-collapsed-subtitle' }, subtitle + instText));
       footer.appendChild(el('button', {
         className: 'ae-expand-btn',
-        onClick: (e) => { e.stopPropagation(); expanded = true; rerender(); },
+        onClick: (e) => { e.stopPropagation(); hidePopover(); expanded = true; rerender(); },
       }, '▾ Explore'));
       wrapper.appendChild(footer);
 
@@ -773,18 +1038,18 @@ function render({ model, el: rootEl }) {
       const toggle = el('div', { className: 'ae-mode-toggle' });
       toggle.appendChild(el('button', {
         className: `ae-mode-btn ${authorMode === 'simulated' ? 'ae-mode-active' : ''}`,
-        onClick: () => { authorMode = 'simulated'; sortKey = 'alpha'; rerender(); },
+        onClick: () => { authorMode = 'simulated'; sortKey = 'alpha'; resetDatasetUiState(); rerender(); },
       }, 'Simulated small team'));
       if (authorsAlt && authorsAlt.length) {
         toggle.appendChild(el('button', {
           className: `ae-mode-btn ${authorMode === 'large' ? 'ae-mode-active' : ''}`,
-          onClick: () => { authorMode = 'large'; sortKey = 'alpha'; rerender(); },
+          onClick: () => { authorMode = 'large'; sortKey = 'alpha'; resetDatasetUiState(); rerender(); },
         }, altLabel));
       }
       if (authorsAlt2 && authorsAlt2.length) {
         toggle.appendChild(el('button', {
           className: `ae-mode-btn ${authorMode === 'real' ? 'ae-mode-active' : ''}`,
-          onClick: () => { authorMode = 'real'; sortKey = 'alpha'; rerender(); },
+          onClick: () => { authorMode = 'real'; sortKey = 'alpha'; resetDatasetUiState(); rerender(); },
         }, alt2Label));
       }
       container.appendChild(toggle);
@@ -801,12 +1066,30 @@ function render({ model, el: rootEl }) {
     const countLabel = searchQuery
       ? `${matchCount} of ${sorted.length} highlighted`
       : `${sorted.length} authors`;
+    const titleNotesBtn = totalNotes > 0
+      ? el('button', {
+        type: 'button',
+        className: 'ae-title-notes-btn',
+        title: 'View all detailed contribution notes in Profiles',
+        onClick: () => {
+          hidePopover();
+          matrixSelection = null;
+          activeTab = 'profiles';
+          collapsedDuringSearch.clear();
+          for (const a of sorted) {
+            if (getAuthorNotes(a).count > 0) expandedProfiles.add(getAuthorKey(a));
+          }
+          rerender();
+        },
+      }, `📝 ${totalNotes} note${totalNotes === 1 ? '' : 's'}`)
+      : null;
     const titleBar = el('div', { className: 'ae-title-bar' },
       el('h3', { className: 'ae-title' }, 'Contributors'),
       el('span', { className: 'ae-title-count' }, countLabel),
+      titleNotesBtn,
       el('button', {
         className: 'ae-collapse-btn',
-        onClick: () => { expanded = false; rerender(); },
+        onClick: () => { hidePopover(); expanded = false; rerender(); },
         title: 'Collapse',
       }, '▴ Collapse'),
     );
@@ -833,7 +1116,7 @@ function render({ model, el: rootEl }) {
         role: 'tab',
         'aria-selected': String(isActive),
         tabindex: isActive ? '0' : '-1',
-        onClick: () => { activeTab = t.id; rerender(); },
+        onClick: () => { hidePopover(); matrixSelection = null; activeTab = t.id; rerender(); },
       }, t.label);
       tabBtn.addEventListener('keydown', (e) => {
         let next = -1;
@@ -843,6 +1126,8 @@ function render({ model, el: rootEl }) {
         else if (e.key === 'End') next = tabDefs.length - 1;
         if (next >= 0) {
           e.preventDefault();
+          hidePopover();
+          matrixSelection = null;
           activeTab = tabDefs[next].id;
           rerender();
           // Focus the new active tab after rerender
@@ -861,12 +1146,15 @@ function render({ model, el: rootEl }) {
     const searchInput = el('input', {
       className: 'ae-search-input',
       type: 'text',
-      placeholder: 'Filter by name, institution, or role…',
+      placeholder: totalNotes > 0
+        ? 'Filter by name, institution, role, or contribution note…'
+        : 'Filter by name, institution, or role…',
       'aria-label': 'Filter contributors',
     });
     searchInput.value = searchQuery;
     searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
+      collapsedDuringSearch.clear();
       rerender();
       // Restore focus to search input after rerender
       requestAnimationFrame(() => {
@@ -877,6 +1165,7 @@ function render({ model, el: rootEl }) {
     searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         searchQuery = '';
+        collapsedDuringSearch.clear();
         rerender();
       }
     });
@@ -885,7 +1174,7 @@ function render({ model, el: rootEl }) {
     if (searchQuery) {
       searchBar.appendChild(el('button', {
         className: 'ae-search-clear',
-        onClick: () => { searchQuery = ''; rerender(); },
+        onClick: () => { searchQuery = ''; collapsedDuringSearch.clear(); rerender(); },
         'aria-label': 'Clear search',
         title: 'Clear',
       }, '×'));
@@ -1085,7 +1374,7 @@ function render({ model, el: rootEl }) {
         if (isDimmed) span.style.opacity = '0.3';
         span.appendChild(el('sup', { className: 'ae-aff-sup' }, String(i + 1)));
         const nameEl = el('button', { className: 'ae-name' }, author.name);
-        attachAuthorPopover(nameEl, author);
+        bindAuthorPopover(nameEl, author);
         span.appendChild(nameEl);
         if (author.corresponding) {
           span.appendChild(el('span', { className: 'ae-corresponding', title: 'Corresponding author' }, '✉'));
@@ -1128,7 +1417,7 @@ function render({ model, el: rootEl }) {
         if (isDimmed) span.style.opacity = '0.3';
 
         const nameBtn = el('button', { className: 'ae-name' }, author.name);
-        attachAuthorPopover(nameBtn, author);
+        bindAuthorPopover(nameBtn, author);
         span.appendChild(nameBtn);
 
         // Superscript affiliation numbers
@@ -1188,16 +1477,141 @@ function render({ model, el: rootEl }) {
   // ──── Profiles tab ────
   function buildProfilesTab(sorted) {
     const wrap = el('div', { className: 'ae-profiles' });
-    for (let ai = 0; ai < sorted.length; ai++) {
-      const author = sorted[ai];
+    const authorMeta = sorted.map(author => ({
+      author,
+      key: getAuthorKey(author),
+      notes: getAuthorNotes(author),
+    }));
+    const withNotes = authorMeta.filter(m => m.notes.count > 0);
+    const totalNotes = withNotes.reduce((sum, m) => sum + m.notes.count, 0);
+
+    function isProfileNotesOpen(key, notes) {
+      if (notes.count === 0) return false;
+      const autoOpen = Boolean(searchQuery) && authorNotesMatchQuery(notes, searchQuery);
+      return expandedProfiles.has(key) || (autoOpen && !collapsedDuringSearch.has(key));
+    }
+
+    function buildProfileNotesPanel(notes) {
+      const panel = el('div', { className: 'ae-profile-notes' });
+
+      if (notes.statement) {
+        const group = el('div', { className: 'ae-profile-notes-group' });
+        group.appendChild(el('div', { className: 'ae-profile-notes-heading' }, 'Contribution summary'));
+        const rowClass = noteMatchesQuery(notes.statement, searchQuery)
+          ? 'ae-note-row ae-note-row-match'
+          : 'ae-note-row';
+        group.appendChild(el('div', { className: rowClass },
+          el('p', { className: 'ae-note-text' }, notes.statement),
+        ));
+        panel.appendChild(group);
+      }
+
+      if (notes.credit.length) {
+        const group = el('div', { className: 'ae-profile-notes-group' });
+        group.appendChild(el('div', { className: 'ae-profile-notes-heading' }, 'CRediT notes'));
+        const ordered = [...notes.credit].sort((a, b) => (LEVEL_RANK[b.level] || 0) - (LEVEL_RANK[a.level] || 0));
+        for (const item of ordered) {
+          const isMatch = noteMatchesQuery(item.description, searchQuery) || noteMatchesQuery(item.role, searchQuery);
+          const row = el('div', { className: `ae-note-row ${isMatch ? 'ae-note-row-match' : ''}` });
+          const head = el('div', { className: 'ae-note-row-head' },
+            el('span', { className: `ae-role-badge ae-role-${item.level}` }, item.role),
+            item.level ? el('span', { className: 'ae-note-level-text' }, formatLevelLabel(item.level)) : null,
+          );
+          row.appendChild(head);
+          row.appendChild(el('p', { className: 'ae-note-text' }, item.description));
+          group.appendChild(row);
+        }
+        panel.appendChild(group);
+      }
+
+      if (notes.sections.length) {
+        const group = el('div', { className: 'ae-profile-notes-group' });
+        group.appendChild(el('div', { className: 'ae-profile-notes-heading' }, 'Section notes'));
+        const ordered = [...notes.sections].sort((a, b) => (LEVEL_RANK[b.effort] || 0) - (LEVEL_RANK[a.effort] || 0));
+        for (const item of ordered) {
+          const secTitle = sectionLabel(item.section);
+          const isMatch = noteMatchesQuery(item.description, searchQuery) || noteMatchesQuery(secTitle, searchQuery);
+          const row = el('div', { className: `ae-note-row ${isMatch ? 'ae-note-row-match' : ''}` });
+          const head = el('div', { className: 'ae-note-row-head' },
+            el('span', { className: 'ae-note-section-title' }, secTitle),
+            item.effort ? el('span', { className: `ae-effort ae-effort-${item.effort}` }, item.effort) : null,
+          );
+          row.appendChild(head);
+          row.appendChild(el('p', { className: 'ae-note-text' }, item.description));
+          group.appendChild(row);
+        }
+        panel.appendChild(group);
+      }
+
+      if (notes.figures.length) {
+        const group = el('div', { className: 'ae-profile-notes-group' });
+        group.appendChild(el('div', { className: 'ae-profile-notes-heading' }, 'Figure notes'));
+        for (const item of notes.figures) {
+          const figTitle = formatFigureLabel(item.figure);
+          const isMatch = noteMatchesQuery(item.description, searchQuery) || noteMatchesQuery(figTitle, searchQuery);
+          const row = el('div', { className: `ae-note-row ${isMatch ? 'ae-note-row-match' : ''}` });
+          row.appendChild(el('div', { className: 'ae-note-row-head' },
+            el('span', { className: 'ae-note-section-title' }, `📊 ${figTitle}`),
+          ));
+          row.appendChild(el('p', { className: 'ae-note-text' }, item.description));
+          group.appendChild(row);
+        }
+        panel.appendChild(group);
+      }
+
+      return panel;
+    }
+
+    let expandAllBtn = null;
+    const cardUpdaters = [];
+
+    function updateExpandAllButton() {
+      if (!expandAllBtn) return;
+      const allOpen = withNotes.length > 0 && withNotes.every(m => isProfileNotesOpen(m.key, m.notes));
+      expandAllBtn.textContent = allOpen ? '▴ Collapse all notes' : '▾ Expand all notes';
+      expandAllBtn.setAttribute('aria-pressed', String(allOpen));
+    }
+
+    if (withNotes.length > 0) {
+      const toolbar = el('div', { className: 'ae-profiles-toolbar' });
+      toolbar.appendChild(el('span', { className: 'ae-profiles-notes-summary' },
+        `${withNotes.length} of ${sorted.length} author${sorted.length === 1 ? '' : 's'} with detailed notes (${totalNotes} total)`));
+      expandAllBtn = el('button', {
+        type: 'button',
+        className: 'ae-notes-all-btn',
+        onClick: () => {
+          const allOpen = withNotes.every(m => isProfileNotesOpen(m.key, m.notes));
+          if (allOpen) {
+            expandedProfiles.clear();
+            for (const m of withNotes) {
+              if (searchQuery && authorNotesMatchQuery(m.notes, searchQuery)) {
+                collapsedDuringSearch.add(m.key);
+              }
+            }
+          } else {
+            collapsedDuringSearch.clear();
+            for (const m of withNotes) expandedProfiles.add(m.key);
+          }
+          for (const syncCard of cardUpdaters) syncCard();
+          updateExpandAllButton();
+        },
+      });
+      updateExpandAllButton();
+      toolbar.appendChild(expandAllBtn);
+      wrap.appendChild(toolbar);
+    }
+
+    for (let ai = 0; ai < authorMeta.length; ai++) {
+      const { author, key, notes } = authorMeta[ai];
       const isDimmed = searchQuery && !matchesSearch(author, searchQuery);
-      const card = el('div', { className: 'ae-profile-card' });
+      const card = el('div', { className: 'ae-profile-card', 'data-author-key': key });
       card.style.setProperty('--i', String(ai));
       if (isDimmed) card.style.opacity = '0.3';
 
+      const mainRow = el('div', { className: 'ae-profile-main' });
+
       // Avatar
-      const avatar = buildHtmlAvatar(author, 'ae-avatar');
-      card.appendChild(avatar);
+      mainRow.appendChild(buildHtmlAvatar(author, 'ae-avatar'));
 
       // Info
       const info = el('div', { className: 'ae-profile-info' });
@@ -1216,6 +1630,32 @@ function render({ model, el: rootEl }) {
         }, '🆔');
         nameRow.appendChild(orcidLink);
       }
+
+      let notesToggleBtn = null;
+      let syncCardNotes = null;
+
+      if (notes.count > 0) {
+        notesToggleBtn = el('button', {
+          type: 'button',
+          className: 'ae-notes-toggle',
+          onClick: () => {
+            const currentlyOpen = isProfileNotesOpen(key, notes);
+            if (currentlyOpen) {
+              expandedProfiles.delete(key);
+              if (searchQuery && authorNotesMatchQuery(notes, searchQuery)) {
+                collapsedDuringSearch.add(key);
+              }
+            } else {
+              expandedProfiles.add(key);
+              collapsedDuringSearch.delete(key);
+            }
+            if (syncCardNotes) syncCardNotes();
+            updateExpandAllButton();
+          },
+        });
+        nameRow.appendChild(notesToggleBtn);
+      }
+
       info.appendChild(nameRow);
 
       if (author.corresponding) {
@@ -1246,27 +1686,92 @@ function render({ model, el: rootEl }) {
         info.appendChild(links);
       }
 
-      card.appendChild(info);
+      mainRow.appendChild(info);
 
       // Roles
       const roles = el('div', { className: 'ae-profile-roles' });
       const creditLevels = author.credit_levels || [];
       for (const cr of creditLevels) {
-        roles.appendChild(el('span', {
-          className: `ae-role-badge ae-role-${cr.level}`,
-        }, cr.role.replace('Writing – ', 'W: ').replace('Formal ', 'F. ')));
+        const desc = normalizeNoteText(cr.description);
+        const badgeLabel = cr.role.replace('Writing – ', 'W: ').replace('Formal ', 'F. ');
+        if (desc) {
+          const badgeBtn = el('button', {
+            type: 'button',
+            className: `ae-role-badge ae-role-${cr.level} ae-role-badge-has-note`,
+            title: `${cr.role} (${cr.level}): ${desc}`,
+            onClick: () => {
+              expandedProfiles.add(key);
+              collapsedDuringSearch.delete(key);
+              if (syncCardNotes) syncCardNotes();
+              updateExpandAllButton();
+            },
+          }, badgeLabel);
+          roles.appendChild(badgeBtn);
+        } else {
+          roles.appendChild(el('span', {
+            className: `ae-role-badge ae-role-${cr.level}`,
+          }, badgeLabel));
+        }
       }
-      card.appendChild(roles);
+      mainRow.appendChild(roles);
+      card.appendChild(mainRow);
+
+      if (notes.count > 0) {
+        syncCardNotes = () => {
+          const open = isProfileNotesOpen(key, notes);
+          const existing = card.querySelector('.ae-profile-notes');
+          if (open && !existing) {
+            card.appendChild(buildProfileNotesPanel(notes));
+          } else if (!open && existing) {
+            existing.remove();
+          }
+          card.classList.toggle('ae-profile-card-expanded', open);
+          notesToggleBtn.setAttribute('aria-expanded', String(open));
+          notesToggleBtn.textContent = open
+            ? '▴ Hide notes'
+            : `▾ ${notes.count} note${notes.count === 1 ? '' : 's'}`;
+        };
+        cardUpdaters.push(syncCardNotes);
+        syncCardNotes();
+      }
 
       wrap.appendChild(card);
     }
     return wrap;
   }
 
-  // ──── CRediT Matrix tab ────
-  function buildMatrixTab(sorted) {
+  // ──── Shared matrix renderer (CRediT + Sections) ────
+  function buildMatrixView(sorted, { tabId, rows }) {
+    const outer = el('div', { className: 'ae-matrix-tab' });
     const wrap = el('div', { className: 'ae-matrix-wrap' });
     const table = el('table', { className: 'ae-matrix' });
+
+    const rowMap = new Map();
+    const rowNotesMap = new Map();
+    let totalNotesInMatrix = 0;
+
+    for (const rowDef of rows) {
+      rowMap.set(rowDef.key, rowDef);
+      const rowNotes = [];
+      for (let ai = 0; ai < sorted.length; ai++) {
+        const author = sorted[ai];
+        const cell = rowDef.getCell(author, ai);
+        if (!cell) continue;
+        const described = cell.entries.filter(e => e.description);
+        if (described.length) {
+          totalNotesInMatrix += described.length;
+          const maxRank = Math.max(...described.map(e => LEVEL_RANK[e.level] || 0));
+          rowNotes.push({
+            author,
+            authorKey: getAuthorKey(author),
+            entries: described,
+            maxRank,
+          });
+        }
+      }
+      rowNotes.sort((a, b) => (b.maxRank - a.maxRank) || getLastName(a.author.name).localeCompare(getLastName(b.author.name)));
+      rowNotesMap.set(rowDef.key, rowNotes);
+    }
 
     // Header row with author avatars
     const thead = el('thead');
@@ -1280,35 +1785,244 @@ function render({ model, el: rootEl }) {
       th.appendChild(buildHtmlAvatar(author, 'ae-matrix-avatar'));
       const lastName = author.name.split(/\s+/).pop();
       const matrixName = el('div', { className: 'ae-matrix-author-name' }, lastName);
-      attachAuthorPopover(th, author);
+      bindAuthorPopover(th, author);
       th.appendChild(matrixName);
       headerRow.appendChild(th);
     }
     thead.appendChild(headerRow);
     table.appendChild(thead);
 
-    // Role rows
+    const rowButtons = new Map();
+    const cellButtons = [];
+    const inspectorSlot = el('div', { className: 'ae-note-inspector-slot' });
+
+    function isCellSelected(rowKey, authorKey) {
+      return Boolean(
+        matrixSelection
+        && matrixSelection.tab === tabId
+        && matrixSelection.mode === 'cell'
+        && matrixSelection.rowKey === rowKey
+        && matrixSelection.authorKey === authorKey
+      );
+    }
+
+    function isRowSelected(rowKey) {
+      return Boolean(
+        matrixSelection
+        && matrixSelection.tab === tabId
+        && matrixSelection.mode === 'row'
+        && matrixSelection.rowKey === rowKey
+      );
+    }
+
+    function renderInspector() {
+      inspectorSlot.innerHTML = '';
+      if (!matrixSelection || matrixSelection.tab !== tabId) return;
+      const rowDef = rowMap.get(matrixSelection.rowKey);
+      const rowNotes = rowNotesMap.get(matrixSelection.rowKey) || [];
+      if (!rowDef || rowNotes.length === 0) {
+        matrixSelection = null;
+        return;
+      }
+
+      const panel = el('div', {
+        className: 'ae-note-inspector',
+        role: 'region',
+        'aria-label': `Contribution notes for ${rowDef.label}`,
+      });
+
+      const header = el('div', { className: 'ae-note-inspector-header' });
+      const titleGroup = el('div', { className: 'ae-note-inspector-title' },
+        rowDef.icon ? el('span', { 'aria-hidden': 'true' }, rowDef.icon) : null,
+        el('span', {}, rowDef.label),
+      );
+
+      const actions = el('div', { className: 'ae-note-inspector-actions' });
+      const closeBtn = el('button', {
+        type: 'button',
+        className: 'ae-note-inspector-close',
+        'aria-label': 'Close note panel',
+        title: 'Close',
+        onClick: () => {
+          matrixSelection = null;
+          syncSelectionUi();
+        },
+      }, '×');
+
+      if (matrixSelection.mode === 'cell') {
+        const item = rowNotes.find(rn => rn.authorKey === matrixSelection.authorKey);
+        if (!item) {
+          matrixSelection = null;
+          return;
+        }
+        if (rowNotes.length > 1) {
+          actions.appendChild(el('button', {
+            type: 'button',
+            className: 'ae-note-inspector-link',
+            onClick: () => {
+              matrixSelection = { tab: tabId, mode: 'row', rowKey: rowDef.key };
+              syncSelectionUi();
+            },
+          }, `All ${rowNotes.length} notes`));
+        }
+        actions.appendChild(el('button', {
+          type: 'button',
+          className: 'ae-note-inspector-link',
+          onClick: () => openAuthorInProfiles(item.author),
+        }, 'Open in Profiles →'));
+        actions.appendChild(closeBtn);
+        header.appendChild(titleGroup);
+        header.appendChild(actions);
+        panel.appendChild(header);
+
+        const body = el('div', { className: 'ae-note-inspector-list' });
+        body.appendChild(buildInspectorItem(item));
+        panel.appendChild(body);
+      } else {
+        titleGroup.appendChild(el('span', { className: 'ae-note-inspector-count' },
+          `${rowNotes.length} contributor${rowNotes.length === 1 ? '' : 's'} with notes`));
+        actions.appendChild(closeBtn);
+        header.appendChild(titleGroup);
+        header.appendChild(actions);
+        panel.appendChild(header);
+
+        const body = el('div', { className: 'ae-note-inspector-list' });
+        for (const item of rowNotes) {
+          body.appendChild(buildInspectorItem(item));
+        }
+        panel.appendChild(body);
+      }
+
+      inspectorSlot.appendChild(panel);
+    }
+
+    function buildInspectorItem(item) {
+      const isDimmed = searchQuery && !matchesSearch(item.author, searchQuery);
+      const hasSearchMatch = item.entries.some(e => noteMatchesQuery(e.description, searchQuery));
+      const row = el('div', {
+        className: `ae-note-inspector-item ${hasSearchMatch ? 'ae-note-row-match' : ''}`,
+      });
+      if (isDimmed) row.style.opacity = '0.4';
+
+      const head = el('div', { className: 'ae-note-inspector-item-head' });
+      head.appendChild(buildHtmlAvatar(item.author, 'ae-matrix-avatar', { width: '24px', height: '24px', fontSize: '9px', margin: '0' }));
+      head.appendChild(el('button', {
+        type: 'button',
+        className: 'ae-note-inspector-author',
+        onClick: () => openAuthorInProfiles(item.author),
+        title: `View ${item.author.name} in Profiles`,
+      }, item.author.name));
+      if (item.entries.length === 1 && item.entries[0].level) {
+        head.appendChild(el('span', {
+          className: `ae-role-badge ae-role-${item.entries[0].level}`,
+        }, formatLevelLabel(item.entries[0].level)));
+      }
+      row.appendChild(head);
+
+      for (const entry of item.entries) {
+        if (item.entries.length > 1 && entry.level) {
+          row.appendChild(el('span', {
+            className: `ae-role-badge ae-role-${entry.level}`,
+            style: { alignSelf: 'flex-start', marginTop: '2px' },
+          }, formatLevelLabel(entry.level)));
+        }
+        row.appendChild(el('p', { className: 'ae-note-text' }, entry.description));
+      }
+      return row;
+    }
+
+    function syncSelectionUi() {
+      for (const [rowKey, btn] of rowButtons) {
+        const active = isRowSelected(rowKey);
+        btn.classList.toggle('ae-matrix-row-active', active);
+        btn.setAttribute('aria-expanded', String(active));
+      }
+      for (const ref of cellButtons) {
+        const active = isCellSelected(ref.rowKey, ref.authorKey);
+        ref.button.classList.toggle('ae-dot-selected', active);
+        ref.button.setAttribute('aria-pressed', String(active));
+      }
+      renderInspector();
+    }
+
+    // Matrix body rows
     const tbody = el('tbody');
-    for (const role of ALL_CREDIT_ROLES) {
+    for (const rowDef of rows) {
       const row = el('tr');
-      const icon = ROLE_ICONS[role] || '🏷️';
-      row.appendChild(el('td', { className: 'ae-matrix-role' },
-        el('span', { className: 'ae-matrix-role-icon' }, icon),
-        el('span', {}, role),
-      ));
+      const rowNotes = rowNotesMap.get(rowDef.key) || [];
+      const labelTd = el('td', { className: 'ae-matrix-role' });
+      if (rowNotes.length > 0) {
+        const rowBtn = el('button', {
+          type: 'button',
+          className: 'ae-matrix-row-btn',
+          'aria-expanded': 'false',
+          title: `Click to view ${rowNotes.length} contribution note${rowNotes.length === 1 ? '' : 's'} for ${rowDef.label}`,
+          onClick: () => {
+            hidePopover();
+            if (isRowSelected(rowDef.key)) {
+              matrixSelection = null;
+            } else {
+              matrixSelection = { tab: tabId, mode: 'row', rowKey: rowDef.key };
+            }
+            syncSelectionUi();
+          },
+        },
+          el('span', { className: 'ae-matrix-role-icon' }, rowDef.icon),
+          el('span', { className: 'ae-matrix-role-label' }, rowDef.label),
+          el('span', { className: 'ae-row-note-count' }, String(rowNotes.length)),
+        );
+        rowButtons.set(rowDef.key, rowBtn);
+        labelTd.appendChild(rowBtn);
+      } else {
+        labelTd.appendChild(el('span', { className: 'ae-matrix-role-icon' }, rowDef.icon));
+        labelTd.appendChild(el('span', {}, rowDef.label));
+      }
+      row.appendChild(labelTd);
 
       for (let ai = 0; ai < sorted.length; ai++) {
         const author = sorted[ai];
-        const level = findCreditLevel(author, role);
+        const authorKey = getAuthorKey(author);
+        const cell = rowDef.getCell(author, ai);
         const isDimmed = searchQuery && !matchesSearch(author, searchQuery);
         const td = el('td', { className: 'ae-matrix-cell' });
         if (isDimmed) td.style.opacity = '0.3';
-        if (level) {
-          const dot = el('div', {
-            className: `ae-dot ae-dot-${level}`,
-            title: `${author.name}: ${level}`,
-          });
-          td.appendChild(dot);
+
+        if (cell?.primaryLevel) {
+          const described = cell.entries.filter(e => e.description);
+          if (described.length > 0) {
+            const noteHit = Boolean(searchQuery) && described.some(e => noteMatchesQuery(e.description, searchQuery));
+            const dotBtn = el('button', {
+              type: 'button',
+              className: `ae-dot ae-dot-${cell.primaryLevel} ae-dot-has-note ${noteHit ? 'ae-dot-search-match' : ''}`,
+              'aria-label': `${author.name}, ${rowDef.label}, ${cell.primaryLevel}. Has contribution note. Activate to view.`,
+              'aria-pressed': 'false',
+              onClick: (e) => {
+                e.stopPropagation();
+                hidePopover();
+                if (isCellSelected(rowDef.key, authorKey)) {
+                  matrixSelection = null;
+                } else {
+                  matrixSelection = { tab: tabId, mode: 'cell', rowKey: rowDef.key, authorKey };
+                }
+                syncSelectionUi();
+              },
+            });
+            attachNotePopover(dotBtn, () => ({
+              author,
+              icon: rowDef.icon,
+              label: rowDef.label,
+              entries: described,
+              isPinned: isCellSelected(rowDef.key, authorKey),
+            }), { isDark: () => isDark });
+            cellButtons.push({ rowKey: rowDef.key, authorKey, button: dotBtn });
+            td.appendChild(dotBtn);
+          } else {
+            const levelsLabel = [...new Set(cell.entries.map(e => e.level).filter(Boolean))].join(', ');
+            td.appendChild(el('div', {
+              className: `ae-dot ae-dot-${cell.primaryLevel}`,
+              title: `${author.name}: ${levelsLabel || cell.primaryLevel}`,
+            }));
+          }
         }
         row.appendChild(td);
       }
@@ -1316,6 +2030,7 @@ function render({ model, el: rootEl }) {
     }
     table.appendChild(tbody);
     wrap.appendChild(table);
+    outer.appendChild(wrap);
 
     // Legend
     const legend = el('div', { className: 'ae-matrix-legend' });
@@ -1326,112 +2041,76 @@ function render({ model, el: rootEl }) {
     legend.appendChild(document.createTextNode(' Equal  '));
     legend.appendChild(el('span', { className: 'ae-legend-dot ae-dot-supporting' }));
     legend.appendChild(document.createTextNode(' Supporting'));
-    wrap.appendChild(legend);
+    if (totalNotesInMatrix > 0) {
+      legend.appendChild(el('span', { className: 'ae-legend-sep', 'aria-hidden': 'true' }, '·'));
+      legend.appendChild(el('span', { className: 'ae-legend-dot ae-dot-lead ae-dot-has-note ae-legend-note-sample', 'aria-hidden': 'true' }));
+      legend.appendChild(el('span', { className: 'ae-legend-note-hint' }, 'Has note (hover or click dot / row)'));
+    }
+    outer.appendChild(legend);
+    outer.appendChild(inspectorSlot);
 
-    return wrap;
+    outer.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && matrixSelection?.tab === tabId) {
+        matrixSelection = null;
+        syncSelectionUi();
+      }
+    });
+
+    syncSelectionUi();
+    return outer;
+  }
+
+  // ──── CRediT Matrix tab ────
+  function buildMatrixTab(sorted) {
+    const rows = ALL_CREDIT_ROLES.map(role => ({
+      key: role,
+      label: role,
+      icon: ROLE_ICONS[role] || '🏷️',
+      getCell(author) {
+        const entry = findCreditEntry(author, role);
+        if (!entry?.level) return null;
+        return {
+          primaryLevel: entry.level,
+          entries: [{ level: entry.level, description: entry.description }],
+        };
+      },
+    }));
+    return buildMatrixView(sorted, { tabId: 'matrix', rows });
   }
 
   // ──── Section Map tab ────
   // Mirrors the CRediT matrix: authors as columns, sections as rows,
   // effort level (lead / equal / supporting) shown as a coloured dot.
   function buildSectionsTab(sorted) {
-    const wrap = el('div', { className: 'ae-matrix-wrap' });
-
-    // Collect efforts per section, keyed by section then author index.
-    // Row order follows document order (sectionLabels keys), with any extra
-    // sections appended in the order they are first encountered.
-    const sectionEfforts = new Map(); // sectionId -> Map(authorIndex -> contribution)
-    const sectionOrder = [];
-    function ensureSection(id) {
-      if (!sectionEfforts.has(id)) {
-        sectionEfforts.set(id, new Map());
-        sectionOrder.push(id);
-      }
-    }
-    for (const id of Object.keys(sectionLabels)) ensureSection(id);
-    for (let ai = 0; ai < sorted.length; ai++) {
-      const author = sorted[ai];
-      if (!author.section_contributions) continue;
-      for (const sc of author.section_contributions) {
-        ensureSection(sc.section);
-        sectionEfforts.get(sc.section).set(ai, sc);
-      }
-    }
-
-    // Keep only sections that actually have contributors.
-    const activeSections = sectionOrder.filter(id => sectionEfforts.get(id).size > 0);
+    const { sectionEfforts, activeSections } = collectSectionCellMap(sorted, sectionLabels);
 
     if (activeSections.length === 0) {
+      const wrap = el('div', { className: 'ae-matrix-wrap' });
       wrap.appendChild(el('p', { className: 'ae-empty' }, 'No section contribution data available.'));
       return wrap;
     }
 
-    const table = el('table', { className: 'ae-matrix' });
-
-    // Header row with author avatars
-    const thead = el('thead');
-    const headerRow = el('tr');
-    headerRow.appendChild(el('th', { className: 'ae-matrix-corner' }));
-    for (let ai = 0; ai < sorted.length; ai++) {
-      const author = sorted[ai];
-      const isDimmed = searchQuery && !matchesSearch(author, searchQuery);
-      const th = el('th', { className: 'ae-matrix-author-th' });
-      if (isDimmed) th.style.opacity = '0.3';
-      th.appendChild(buildHtmlAvatar(author, 'ae-matrix-avatar'));
-      const lastName = author.name.split(/\s+/).pop();
-      const matrixName = el('div', { className: 'ae-matrix-author-name' }, lastName);
-      attachAuthorPopover(th, author);
-      th.appendChild(matrixName);
-      headerRow.appendChild(th);
-    }
-    thead.appendChild(headerRow);
-    table.appendChild(thead);
-
-    // Section rows
-    const tbody = el('tbody');
-    for (const sectionId of activeSections) {
+    const rows = activeSections.map(sectionId => {
       const efforts = sectionEfforts.get(sectionId);
-      const row = el('tr');
-      row.appendChild(el('td', { className: 'ae-matrix-role' },
-        el('span', { className: 'ae-matrix-role-icon' }, '📄'),
-        el('span', {}, sectionLabel(sectionId)),
-      ));
+      return {
+        key: sectionId,
+        label: sectionLabel(sectionId),
+        icon: '📄',
+        getCell(_author, ai) {
+          const entries = efforts.get(ai);
+          if (!entries || !entries.length) return null;
+          const ordered = [...entries].sort((a, b) => (LEVEL_RANK[b.effort] || 0) - (LEVEL_RANK[a.effort] || 0));
+          const primaryLevel = ordered.find(e => e.effort)?.effort;
+          if (!primaryLevel) return null;
+          return {
+            primaryLevel,
+            entries: ordered.map(e => ({ level: e.effort, description: e.description })),
+          };
+        },
+      };
+    });
 
-      for (let ai = 0; ai < sorted.length; ai++) {
-        const author = sorted[ai];
-        const sc = efforts.get(ai);
-        const level = sc?.effort;
-        const isDimmed = searchQuery && !matchesSearch(author, searchQuery);
-        const td = el('td', { className: 'ae-matrix-cell' });
-        if (isDimmed) td.style.opacity = '0.3';
-        if (level) {
-          const dot = el('div', {
-            className: `ae-dot ae-dot-${level}`,
-            title: sc.description
-              ? `${author.name}: ${level} — ${sc.description}`
-              : `${author.name}: ${level}`,
-          });
-          td.appendChild(dot);
-        }
-        row.appendChild(td);
-      }
-      tbody.appendChild(row);
-    }
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-
-    // Legend
-    const legend = el('div', { className: 'ae-matrix-legend' });
-    legend.appendChild(el('span', { className: 'ae-legend-label' }, 'Legend:'));
-    legend.appendChild(el('span', { className: 'ae-legend-dot ae-dot-lead' }));
-    legend.appendChild(document.createTextNode(' Lead  '));
-    legend.appendChild(el('span', { className: 'ae-legend-dot ae-dot-equal' }));
-    legend.appendChild(document.createTextNode(' Equal  '));
-    legend.appendChild(el('span', { className: 'ae-legend-dot ae-dot-supporting' }));
-    legend.appendChild(document.createTextNode(' Supporting'));
-    wrap.appendChild(legend);
-
-    return wrap;
+    return buildMatrixView(sorted, { tabId: 'sections', rows });
   }
 
   // ──── Network / Chord diagram tab ────
@@ -2214,9 +2893,13 @@ function render({ model, el: rootEl }) {
       );
       avatarRow.appendChild(nameBlock);
       card.appendChild(avatarRow);
+      const hoveredNotes = getAuthorNotes(sorted[hoveredIdx]);
       card.appendChild(el('div', { className: 'ae-info-stats' },
           el('p', {}, el('strong', {}, String(nd.roleCount)), ' CRediT roles'),
           el('p', {}, el('strong', {}, String(nd.secCount)), ' sections'),
+          hoveredNotes.count > 0
+            ? el('p', {}, el('strong', {}, String(hoveredNotes.count)), ` contribution note${hoveredNotes.count === 1 ? '' : 's'}`)
+            : null,
           el('p', {}, el('strong', {}, String(totalShared)), ' shared role links'),
         ),
       );
@@ -2710,7 +3393,7 @@ function render({ model, el: rootEl }) {
       if (isDimmed) row.style.opacity = '0.3';
 
       const timelineName = el('div', { className: 'ae-timeline-name' }, d.author.name);
-      attachAuthorPopover(timelineName, d.author);
+      bindAuthorPopover(timelineName, d.author);
       row.appendChild(timelineName);
 
       const barWrap = el('div', { className: 'ae-timeline-bar-wrap' });
@@ -2765,6 +3448,7 @@ function render({ model, el: rootEl }) {
   rerender();
 
   return () => {
+    hidePopover();
     _darkObserver.disconnect();
     _darkMql.removeEventListener('change', _darkMqlHandler);
     rootEl.innerHTML = '';

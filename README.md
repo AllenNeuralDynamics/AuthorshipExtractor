@@ -6,12 +6,12 @@ A multi-dimensional scientific authorship framework, both a paper describing the
 
 The traditional author list compresses complex, multi-dimensional contributions into a single ordered sequence of names. **AuthorshipExtractor** reimagines this by letting readers explore contributions along multiple axes simultaneously:
 
-- **CRediT roles** — 14 standardized contributor roles with effort levels (lead / equal / supporting)
-- **Section & figure attribution** — who contributed to the work described in each section and figure
+- **CRediT roles** — 14 standardized contributor roles with effort levels (lead / equal / supporting) and optional per-role contribution notes
+- **Section & figure attribution** — who contributed to the work described in each section and figure, with hoverable and pinnable contribution notes
 - **Dynamic sorting** — re-order authors by name, CRediT role, number of roles, join date, or institution
 - **Collaboration network** — force-directed layout where proximity reflects collaboration strength, with per-role edge visualization and ego-centric views on click
 - **Timeline** — when each contributor joined the project
-- **Rich profiles** — ORCID, affiliations, CRediT roles, and optional profile photos
+- **Rich profiles** — ORCID, affiliations, CRediT roles, expandable contribution notes, full-text note search, and optional profile photos
 - **Dataset switcher** — optionally configure multiple author lists (e.g. different teams or project phases) and switch between them
 
 The site renders a real academic paper about this framework while simultaneously demonstrating it via an interactive anywidget plugin.
