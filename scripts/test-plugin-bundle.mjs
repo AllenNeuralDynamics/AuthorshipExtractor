@@ -31,12 +31,86 @@ try {
   ]);
   const {
     CRITICAL_AVATAR_CSS,
+    authorMatchesQuery,
+    authorNotesMatchQuery,
+    collectSectionCellMap,
+    findCreditEntry,
+    getAuthorNotes,
     getCollaborationLayoutConfig,
     getHtmlAvatarLayout,
     normalizeCollaborationPositions,
+    normalizeNoteText,
+    noteMatchesQuery,
     resolveSourceUrl,
     simulateCollaborationPositions,
   } = await import(pathToFileURL(resolve(rootDir, node.esm)));
+
+  // Contribution notes helpers, search, and duplicate-section preservation
+  assert.equal(normalizeNoteText('  Line 1  \r\nLine 2   \n  '), 'Line 1\nLine 2');
+  assert.equal(normalizeNoteText('   \n  '), '');
+  assert.equal(normalizeNoteText(null), '');
+
+  const notedAuthor = {
+    id: 'carter',
+    name: 'R. Carter Peene',
+    affiliations: ['Allen Institute for Neural Dynamics'],
+    credit_levels: [
+      { role: 'Data curation', level: 'lead', description: 'Maintained NWB tracking spreadsheet  ' },
+      { role: 'Writing - original draft', level: 'equal', description: '   ' },
+    ],
+    section_contributions: [
+      { section: 'discussion', effort: 'lead', description: 'First discussion note' },
+      { section: 'discussion', effort: 'supporting', description: 'Second discussion note' },
+      { section: 'methods', effort: 'equal' },
+    ],
+    figure_contributions: [
+      { figure: 'fig-qc', description: 'Generated QC validation plots' },
+    ],
+    contribution_statement: 'Led NWB packaging and validation.',
+  };
+  const plainAuthor = {
+    id: 'plain',
+    name: 'Plain Author',
+    credit_levels: [{ role: 'Software', level: 'supporting' }],
+    section_contributions: [{ section: 'methods', effort: 'supporting' }],
+  };
+
+  assert.deepEqual(findCreditEntry(notedAuthor, 'Data curation'), {
+    role: 'Data curation',
+    level: 'lead',
+    description: 'Maintained NWB tracking spreadsheet',
+  });
+  assert.equal(findCreditEntry(notedAuthor, 'Writing – original draft').description, '');
+  assert.equal(findCreditEntry(notedAuthor, 'Investigation'), null);
+
+  const notes = getAuthorNotes(notedAuthor);
+  assert.equal(notes.statement, 'Led NWB packaging and validation.');
+  assert.equal(notes.credit.length, 1);
+  assert.equal(notes.sections.length, 2);
+  assert.equal(notes.figures.length, 1);
+  assert.equal(notes.count, 5);
+  assert.equal(getAuthorNotes(plainAuthor).count, 0);
+
+  assert.equal(noteMatchesQuery(notes.credit[0].description, 'nwb'), true);
+  assert.equal(noteMatchesQuery(notes.credit[0].description, 'wavemap'), false);
+  assert.equal(authorNotesMatchQuery(notes, 'Second discussion'), true);
+  assert.equal(authorNotesMatchQuery(getAuthorNotes(plainAuthor), 'methods'), false);
+  assert.equal(authorMatchesQuery(notedAuthor, 'tracking spreadsheet'), true);
+  assert.equal(authorMatchesQuery(notedAuthor, 'Second discussion'), true);
+  assert.equal(authorMatchesQuery(notedAuthor, 'QC validation plots'), true);
+  assert.equal(authorMatchesQuery(notedAuthor, 'NWB packaging'), true);
+  assert.equal(authorMatchesQuery(plainAuthor, 'tracking spreadsheet'), false);
+
+  const { sectionEfforts, activeSections } = collectSectionCellMap(
+    [notedAuthor, plainAuthor],
+    { methods: 'Methods', unused: 'Unused' },
+  );
+  assert.deepEqual(activeSections, ['methods', 'discussion']);
+  assert.equal(sectionEfforts.get('discussion').get(0).length, 2);
+  assert.deepEqual(
+    sectionEfforts.get('discussion').get(0).map(e => e.description),
+    ['First discussion note', 'Second discussion note'],
+  );
 
   const editUrl = 'https://github.com/AllenNeuralDynamics/Example/edit/main/content/article.md';
   assert.equal(
