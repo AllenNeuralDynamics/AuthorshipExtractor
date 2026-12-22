@@ -33,6 +33,7 @@ try {
     CRITICAL_AVATAR_CSS,
     authorMatchesQuery,
     authorNotesMatchQuery,
+    collectMatrixRowContributors,
     collectSectionCellMap,
     findCreditEntry,
     getAuthorNotes,
@@ -110,6 +111,37 @@ try {
   assert.deepEqual(
     sectionEfforts.get('discussion').get(0).map(e => e.description),
     ['First discussion note', 'Second discussion note'],
+  );
+
+  const silentLead = {
+    id: 'silent-lead',
+    name: 'Zoe Lead',
+    credit_levels: [{ role: 'Software', level: 'lead' }],
+  };
+  const notedEqual = {
+    id: 'noted-equal',
+    name: 'Ada Equal',
+    credit_levels: [{ role: 'Software', level: 'equal', description: 'Built core pipeline' }],
+  };
+  const rowInfo = collectMatrixRowContributors(
+    [plainAuthor, notedEqual, silentLead, notedAuthor],
+    (author) => {
+      const entry = findCreditEntry(author, 'Software');
+      return entry?.level
+        ? { primaryLevel: entry.level, entries: [{ level: entry.level, description: entry.description }] }
+        : null;
+    },
+  );
+  assert.equal(rowInfo.contributors.length, 3);
+  assert.equal(rowInfo.notedCount, 1);
+  assert.equal(rowInfo.noteEntries, 1);
+  assert.deepEqual(
+    rowInfo.contributors.map(c => [c.author.name, c.hasNote]),
+    [
+      ['Zoe Lead', false],
+      ['Ada Equal', true],
+      ['Plain Author', false],
+    ],
   );
 
   const editUrl = 'https://github.com/AllenNeuralDynamics/Example/edit/main/content/article.md';

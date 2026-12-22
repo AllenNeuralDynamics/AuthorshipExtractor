@@ -492,6 +492,37 @@ export function collectSectionCellMap(sorted, sectionLabels = {}) {
   return { sectionEfforts, activeSections };
 }
 
+export function collectMatrixRowContributors(sorted, getCell) {
+  const contributors = [];
+  let notedCount = 0;
+  let noteEntries = 0;
+  for (let ai = 0; ai < sorted.length; ai++) {
+    const author = sorted[ai];
+    const cell = getCell(author, ai);
+    if (!cell?.primaryLevel) continue;
+    const entries = (cell.entries || []).filter(e => e.level || e.description);
+    if (!entries.length) continue;
+    const describedCount = entries.filter(e => e.description).length;
+    if (describedCount > 0) {
+      notedCount += 1;
+      noteEntries += describedCount;
+    }
+    const maxRank = Math.max(
+      LEVEL_RANK[cell.primaryLevel] || 0,
+      ...entries.map(e => LEVEL_RANK[e.level] || 0),
+    );
+    contributors.push({
+      author,
+      authorKey: getAuthorKey(author),
+      entries,
+      hasNote: describedCount > 0,
+      maxRank,
+    });
+  }
+  contributors.sort((a, b) => (b.maxRank - a.maxRank) || getLastName(a.author.name).localeCompare(getLastName(b.author.name)));
+  return { contributors, notedCount, noteEntries };
+}
+
 function formatFigureLabel(figId) {
   return String(figId || '')
     .replace(/^fig-/, '')
@@ -1729,30 +1760,14 @@ function render({ model, el: rootEl }) {
     const table = el('table', { className: 'ae-matrix' });
 
     const rowMap = new Map();
-    const rowNotesMap = new Map();
+    const rowInfoMap = new Map();
     let totalNotesInMatrix = 0;
 
     for (const rowDef of rows) {
       rowMap.set(rowDef.key, rowDef);
-      const rowNotes = [];
-      for (let ai = 0; ai < sorted.length; ai++) {
-        const author = sorted[ai];
-        const cell = rowDef.getCell(author, ai);
-        if (!cell) continue;
-        const described = cell.entries.filter(e => e.description);
-        if (described.length) {
-          totalNotesInMatrix += described.length;
-          const maxRank = Math.max(...described.map(e => LEVEL_RANK[e.level] || 0));
-          rowNotes.push({
-            author,
-            authorKey: getAuthorKey(author),
-            entries: described,
-            maxRank,
-          });
-        }
-      }
-      rowNotes.sort((a, b) => (b.maxRank - a.maxRank) || getLastName(a.author.name).localeCompare(getLastName(b.author.name)));
-      rowNotesMap.set(rowDef.key, rowNotes);
+      const info = collectMatrixRowContributors(sorted, rowDef.getCell);
+      totalNotesInMatrix += info.noteEntries;
+      rowInfoMap.set(rowDef.key, info);
     }
 
     // Header row with author avatars
@@ -1801,8 +1816,9 @@ function render({ model, el: rootEl }) {
       inspectorSlot.innerHTML = '';
       if (!matrixSelection || matrixSelection.tab !== tabId) return;
       const rowDef = rowMap.get(matrixSelection.rowKey);
-      const rowNotes = rowNotesMap.get(matrixSelection.rowKey) || [];
-      if (!rowDef || rowNotes.length === 0) {
+      const rowInfo = rowInfoMap.get(matrixSelection.rowKey);
+      const rowContributors = rowInfo?.contributors || [];
+      if (!rowDef || rowContributors.length === 0) {
         matrixSelection = null;
         return;
       }
@@ -1810,7 +1826,7 @@ function render({ model, el: rootEl }) {
       const panel = el('div', {
         className: 'ae-note-inspector',
         role: 'region',
-        'aria-label': `Contribution notes for ${rowDef.label}`,
+        'aria-label': `Contributors for ${rowDef.label}`,
       });
 
       const header = el('div', { className: 'ae-note-inspector-header' });
@@ -1823,7 +1839,7 @@ function render({ model, el: rootEl }) {
       const closeBtn = el('button', {
         type: 'button',
         className: 'ae-note-inspector-close',
-        'aria-label': 'Close note panel',
+        'aria-label': 'Close contributor panel',
         title: 'Close',
         onClick: () => {
           matrixSelection = null;
@@ -1832,12 +1848,12 @@ function render({ model, el: rootEl }) {
       }, '×');
 
       if (matrixSelection.mode === 'cell') {
-        const item = rowNotes.find(rn => rn.authorKey === matrixSelection.authorKey);
+        const item = rowContributors.find(rc => rc.authorKey === matrixSelection.authorKey);
         if (!item) {
           matrixSelection = null;
           return;
         }
-        if (rowNotes.length > 1) {
+        if (rowContributors.length > 1) {
           actions.appendChild(el('button', {
             type: 'button',
             className: 'ae-note-inspector-link',
@@ -1845,7 +1861,7 @@ function render({ model, el: rootEl }) {
               matrixSelection = { tab: tabId, mode: 'row', rowKey: rowDef.key };
               syncSelectionUi();
             },
-          }, `All ${rowNotes.length} notes`));
+          }, `All ${rowContributors.length} contributors`));
         }
         actions.appendChild(el('button', {
           type: 'button',
@@ -1861,15 +1877,19 @@ function render({ model, el: rootEl }) {
         body.appendChild(buildInspectorItem(item));
         panel.appendChild(body);
       } else {
-        titleGroup.appendChild(el('span', { className: 'ae-note-inspector-count' },
-          `${rowNotes.length} contributor${rowNotes.length === 1 ? '' : 's'} with notes`));
+        const totalCount = rowContributors.length;
+        const notedCount = rowInfo.notedCount;
+        const countText = notedCount > 0
+          ? `${totalCount} contributor${totalCount === 1 ? '' : 's'} · ${notedCount} with note${notedCount === 1 ? '' : 's'}`
+          : `${totalCount} contributor${totalCount === 1 ? '' : 's'}`;
+        titleGroup.appendChild(el('span', { className: 'ae-note-inspector-count' }, countText));
         actions.appendChild(closeBtn);
         header.appendChild(titleGroup);
         header.appendChild(actions);
         panel.appendChild(header);
 
         const body = el('div', { className: 'ae-note-inspector-list' });
-        for (const item of rowNotes) {
+        for (const item of rowContributors) {
           body.appendChild(buildInspectorItem(item));
         }
         panel.appendChild(body);
@@ -1882,7 +1902,7 @@ function render({ model, el: rootEl }) {
       const isDimmed = searchQuery && !matchesSearch(item.author, searchQuery);
       const hasSearchMatch = item.entries.some(e => noteMatchesQuery(e.description, searchQuery));
       const row = el('div', {
-        className: `ae-note-inspector-item ${hasSearchMatch ? 'ae-note-row-match' : ''}`,
+        className: `ae-note-inspector-item ${item.hasNote ? '' : 'ae-note-inspector-item-compact'} ${hasSearchMatch ? 'ae-note-row-match' : ''}`.trim(),
       });
       if (isDimmed) row.style.opacity = '0.4';
 
@@ -1894,6 +1914,19 @@ function render({ model, el: rootEl }) {
         onClick: () => openAuthorInProfiles(item.author),
         title: `View ${item.author.name} in Profiles`,
       }, item.author.name));
+
+      if (!item.hasNote) {
+        for (const entry of item.entries) {
+          if (entry.level) {
+            head.appendChild(el('span', {
+              className: `ae-role-badge ae-role-${entry.level}`,
+            }, formatLevelLabel(entry.level)));
+          }
+        }
+        row.appendChild(head);
+        return row;
+      }
+
       if (item.entries.length === 1 && item.entries[0].level) {
         head.appendChild(el('span', {
           className: `ae-role-badge ae-role-${item.entries[0].level}`,
@@ -1908,7 +1941,9 @@ function render({ model, el: rootEl }) {
             style: { alignSelf: 'flex-start', marginTop: '2px' },
           }, formatLevelLabel(entry.level)));
         }
-        row.appendChild(el('p', { className: 'ae-note-text' }, entry.description));
+        if (entry.description) {
+          row.appendChild(el('p', { className: 'ae-note-text' }, entry.description));
+        }
       }
       return row;
     }
@@ -1931,14 +1966,18 @@ function render({ model, el: rootEl }) {
     const tbody = el('tbody');
     for (const rowDef of rows) {
       const row = el('tr');
-      const rowNotes = rowNotesMap.get(rowDef.key) || [];
+      const rowInfo = rowInfoMap.get(rowDef.key) || { contributors: [], notedCount: 0 };
+      const rowContributors = rowInfo.contributors;
       const labelTd = el('td', { className: 'ae-matrix-role' });
-      if (rowNotes.length > 0) {
+      if (rowContributors.length > 0) {
+        const noteSuffix = rowInfo.notedCount > 0
+          ? ` (${rowInfo.notedCount} with note${rowInfo.notedCount === 1 ? '' : 's'})`
+          : '';
         const rowBtn = el('button', {
           type: 'button',
           className: 'ae-matrix-row-btn',
           'aria-expanded': 'false',
-          title: `Click to view ${rowNotes.length} contribution note${rowNotes.length === 1 ? '' : 's'} for ${rowDef.label}`,
+          title: `Click to view all ${rowContributors.length} contributor${rowContributors.length === 1 ? '' : 's'} for ${rowDef.label}${noteSuffix}`,
           onClick: () => {
             hidePopover();
             if (isRowSelected(rowDef.key)) {
@@ -1951,7 +1990,7 @@ function render({ model, el: rootEl }) {
         },
           el('span', { className: 'ae-matrix-role-icon' }, rowDef.icon),
           el('span', { className: 'ae-matrix-role-label' }, rowDef.label),
-          el('span', { className: 'ae-row-note-count' }, String(rowNotes.length)),
+          el('span', { className: 'ae-row-note-count' }, String(rowContributors.length)),
         );
         rowButtons.set(rowDef.key, rowBtn);
         labelTd.appendChild(rowBtn);
@@ -2026,7 +2065,7 @@ function render({ model, el: rootEl }) {
     if (totalNotesInMatrix > 0) {
       legend.appendChild(el('span', { className: 'ae-legend-sep', 'aria-hidden': 'true' }, '·'));
       legend.appendChild(el('span', { className: 'ae-legend-dot ae-dot-lead ae-dot-has-note ae-legend-note-sample', 'aria-hidden': 'true' }));
-      legend.appendChild(el('span', { className: 'ae-legend-note-hint' }, 'Has note (hover or click dot / row)'));
+      legend.appendChild(el('span', { className: 'ae-legend-note-hint' }, 'Has note (hover or click dot) · Click any row for all contributors'));
     }
     outer.appendChild(legend);
     outer.appendChild(inspectorSlot);
