@@ -35,30 +35,36 @@ project:
       credit_levels:
         - role: Conceptualization
           level: lead
+          description: Defined the central thesis rejecting single linear author rankings and formulated the multi-dimensional attribution framework combining CRediT, section mapping, and timelines.
         - role: Supervision
           level: lead
+          description: Supervised the PhD student, postdoc, and engineering contributors across weekly design reviews and manuscript iterations.
         - role: Funding Acquisition
           level: lead
+          description: Secured the NSF Open Science Infrastructure grant and Center for Open Science fellowship supporting engineering and UX stipends.
         - role: Project Administration
           level: lead
+          description: Coordinated quarterly milestones across Stanford departments and external research-evaluation collaborators at Columbia and RoRI.
         - role: Writing – review & editing
           level: lead
+          description: Led structural editing across all manuscript drafts, aligned technical and policy terminology, and synthesized peer-review revisions.
         - role: Methodology
           level: equal
+          description: Co-designed the qualitative evaluation rubric comparing multi-view interactive attribution against static CRediT statements.
         - role: Writing – original draft
           level: supporting
       section_contributions:
         - section: introduction
-          description: Framed the authorship crisis argument and wrote the initial introduction
+          description: Framed the authorship crisis argument, connected byline compression to team-science incentives, and drafted the opening introduction.
           effort: lead
         - section: the-credit-taxonomy-and-its-limits
-          description: Provided historical context on CRediT adoption and its limitations
+          description: Documented publisher adoption gaps between CRediT's 3-level specification and binary prose statements in practice.
           effort: supporting
         - section: data-model
-          description: Designed the core multi-dimensional data model extending CRediT; Defined the principle that no single author ordering is definitive
+          description: Designed the core multi-dimensional data model extending CRediT and established the principle that no single author ordering is definitive.
           effort: lead
         - section: discussion
-          description: Wrote the discussion synthesizing implications for research evaluation
+          description: Wrote the discussion synthesizing implications for hiring committees, funding panels, and research evaluation reform.
           effort: lead
       figure_contributions:
         - figure: fig-author-growth
@@ -109,36 +115,42 @@ project:
       credit_levels:
         - role: Investigation
           level: lead
+          description: Audited author-display implementations across 18 major journals and preprint servers (PLOS, eLife, Nature, Elsevier, bioRxiv) to catalogue gaps in current CRediT rollouts.
         - role: Methodology
           level: lead
+          description: Designed the force-directed collaboration layout, per-role minimum spanning tree edge reduction, and multi-axis author sorting rules.
         - role: Writing – original draft
           level: lead
+          description: Drafted the Interactive display and Methods sections and assembled the initial end-to-end MyST Markdown manuscript.
         - role: Formal analysis
           level: equal
+          description: Analyzed OpenAlex bibliometric records (2003–2025) across 4,600 highly-cited biomedical articles to quantify rising author counts.
         - role: Data curation
           level: lead
+          description: Curated the simulated contributor YAML datasets and OpenAlex bibliometric extracts used to generate Figure 1.
         - role: Validation
           level: equal
         - role: Visualization
           level: equal
+          description: Implemented the interactive CRediT matrix, force-directed collaboration SVG renderer, and Figure 1 author-growth chart.
       section_contributions:
         - section: methods
-          description: Built the inline contribution highlighting system; Built the interactive CRediT contribution matrix; Developed the project timeline visualization
+          description: Built the interactive CRediT matrix, per-role MST collaboration graph, and project timeline rendering pipeline described in Methods.
           effort: lead
         - section: interactive-display
-          description: Designed the six-view visualization architecture
+          description: Designed and documented the six-view visualization architecture and cross-view search/filter interactions.
           effort: lead
         - section: data-model
-          description: Implemented the multi-dimensional sort system
+          description: Implemented the multi-dimensional sort engine (alphabetical, CRediT role/level, role count, join date, and institution).
           effort: lead
         - section: discussion
-          description: Surveyed existing authorship display limitations
+          description: Surveyed and compared existing publisher authorship interfaces (PLOS, eLife, Springer Nature) against interactive multi-view displays.
           effort: lead
         - section: introduction
-          description: Contributed to the introduction framing
+          description: Drafted the technical motivation paragraphs and verified citation figures on middle-author invisibility and byline disputes.
           effort: supporting
         - section: discussion
-          description: Wrote about user experience implications
+          description: Analyzed how ego-centric network views and reader-controlled sorting shift focus away from first- and last-author position.
           effort: supporting
       figure_contributions:
         - figure: fig-author-growth
@@ -190,25 +202,30 @@ project:
       credit_levels:
         - role: Software
           level: lead
+          description: Architected the MyST plugin directive/transform, Shadow DOM anywidget integration, and zero-dependency vanilla ESM widget runtime.
         - role: Formal analysis
           level: lead
+          description: Formalized the level-weighted shared-role collaboration metric and evaluated force-layout stability across 7- to 50-author teams.
         - role: Methodology
           level: equal
+          description: Specified the extensible three-layer YAML schema combining CRediT effort levels, section/figure attributions, and timeline milestones.
         - role: Writing – original draft
           level: equal
+          description: Drafted the Data model specification and the build-time plugin architecture subsections in Methods.
         - role: Visualization
           level: equal
         - role: Validation
           level: lead
+          description: Authored the standalone plugin bundle test suite covering schema validation, affiliation resolution, and deterministic layout normalization.
       section_contributions:
         - section: data-model
-          description: Designed the three-layer contribution data model extending CRediT; Developed the multi-dimensional ordering framework
+          description: Designed the three-layer contribution YAML schema extending CRediT and formalized the multi-dimensional ordering rules.
           effort: lead
         - section: methods
-          description: Built the CRediT contribution matrix visualization
+          description: Built the sticky-header CRediT matrix engine, role-name normalization, and AST heading extraction transform.
           effort: lead
         - section: discussion
-          description: Wrote about structured contribution data for research evaluation
+          description: Wrote the analysis on machine-readable YAML attribution for downstream institutional and bibliometric tooling.
           effort: supporting
       figure_contributions: []
       contribution_statement: >
@@ -254,18 +271,21 @@ project:
       credit_levels:
         - role: Investigation
           level: equal
+          description: Ran think-aloud usability sessions with 12 PIs, postdocs, and research engineers to refine discoverability across all six views.
         - role: Methodology
           level: supporting
         - role: Resources
           level: lead
+          description: Created the colorblind-safe Wong-derived 14-role palette, circular avatar fallback styling, and WCAG AA light/dark design tokens.
         - role: Writing – review & editing
           level: supporting
+          description: Edited the Interactive display section for visual clarity and verified accessibility descriptions across views.
       section_contributions:
         - section: interactive-display
-          description: Designed the six complementary views and their interaction patterns
+          description: Designed the six-tab navigation hierarchy, collapsed avatar-cloud overview, and hover-popover interaction patterns.
           effort: lead
         - section: methods
-          description: Designed the inline contribution highlighting visual treatment
+          description: Designed the colorblind-safe role palette, effort-level intensity encoding, and dark-mode CSS isolation in Shadow DOM.
           effort: lead
       figure_contributions: []
       contribution_statement: >
@@ -306,15 +326,18 @@ project:
       credit_levels:
         - role: Software
           level: equal
+          description: Implemented the esbuild single-file release bundler, content-addressed asset materialization, and GitHub Actions deploy/release pipelines.
         - role: Data curation
           level: lead
+          description: Standardized ROR institutional identifiers, ORCID validation rules, and affiliation lookup resolution in the YAML pipeline.
         - role: Resources
           level: equal
+          description: Configured reproducible plugin release distribution via GitHub Releases and explicit Zenodo creator metadata archiving.
         - role: Validation
           level: supporting
       section_contributions:
         - section: data-model
-          description: Implemented the YAML-based contributor data system
+          description: Defined ROR/ORCID persistent-identifier conventions and implemented build-time affiliation ID resolution from YAML.
           effort: supporting
       figure_contributions: []
       contribution_statement: >
@@ -354,13 +377,15 @@ project:
       credit_levels:
         - role: Resources
           level: lead
+          description: Built framework-free DOM primitives for floating author popovers, timeline Gantt bars, and milestone markers.
         - role: Methodology
           level: supporting
         - role: Software
           level: supporting
+          description: Implemented SVG wheel-zoom, drag-pan, mobile pinch-to-zoom, and cubic-eased ego-centric node transitions.
       section_contributions:
         - section: methods
-          description: Built the interactive inline annotation components; Built the interactive timeline visualization
+          description: Implemented the SVG zoom/pan controls, ego-centric transition animations, and interactive project timeline component.
           effort: lead
       figure_contributions: []
       contribution_statement: >
@@ -402,23 +427,26 @@ project:
       credit_levels:
         - role: Conceptualization
           level: supporting
+          description: Advised on aligning multi-dimensional contribution displays with ICMJE authorship criteria and DORA research-assessment principles.
         - role: Methodology
           level: supporting
         - role: Writing – review & editing
           level: equal
+          description: Critically revised the CRediT limitations and Discussion sections, adding comparative policy analysis on promotion and grant review.
         - role: Supervision
           level: supporting
         - role: Funding Acquisition
           level: supporting
+          description: Supported RoRI policy-consultation workshops with journal editors and university research-assessment committees.
       section_contributions:
         - section: the-credit-taxonomy-and-its-limits
-          description: Provided expertise on CRediT taxonomy history and adoption
+          description: Synthesized the history of CASRAI CRediT adoption, publisher compliance rates, and persistent gaps in level reporting.
           effort: supporting
         - section: team-science-and-rising-author-lists
-          description: Contributed analysis of team science growth trends
+          description: Contributed longitudinal analysis of biomedical and physics consortium growth and co-first/co-senior workaround trends.
           effort: supporting
         - section: discussion
-          description: Contributed theoretical context on research evaluation reform
+          description: Contributed research-evaluation policy framing connecting structured contributorship to DORA and institutional hiring reform.
           effort: supporting
       figure_contributions:
         - figure: fig-author-growth

@@ -21,25 +21,36 @@ project:
     credit_levels:
     - role: Conceptualization
       level: supporting
+      description: Initiated the international consortium proposal and framed the shift from ranked bylines to multi-axis
+        contribution records.
     - role: Supervision
       level: equal
+      description: Co-supervised postdoctoral fellows and PhD students at UCL and chaired biweekly cross-site working group
+        meetings.
     - role: Project administration
       level: supporting
+      description: Coordinated governance charters, data-sharing agreements, and publication timelines across partner institutions.
     - role: Writing – review & editing
       level: supporting
+      description: Reviewed all consortium manuscript drafts and reconciled editorial feedback across regional working groups.
     - role: Funding acquisition
       level: lead
+      description: Secured the Wellcome Trust Team Science Infrastructure award funding the 11-institution consortium and
+        annual investigator workshops.
     - role: Methodology
       level: supporting
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Framed the global team-science motivation and drafted the consortium perspective on why linear bylines
+        fail large collaborations.
       effort: lead
     - section: discussion
-      description: Contributed to discussion
+      description: Synthesized policy recommendations for funders and tenure committees adopting multi-dimensional contribution
+        records.
       effort: lead
     - section: data-model
-      description: Contributed to data model
+      description: Defined core governance requirements for the contribution model, ensuring institutional and career-stage
+        parity across sites.
       effort: lead
     figure_contributions:
     - figure: fig-author-growth
@@ -77,23 +88,30 @@ project:
     credit_levels:
     - role: Software
       level: equal
+      description: Co-authored prototype sorting and aggregation modules used to benchmark institutional grouping views.
     - role: Data curation
       level: lead
+      description: Led curation and harmonization of team-composition and CRediT metadata collected across 14 Japanese neuroscience
+        consortia.
     - role: Methodology
       level: supporting
     - role: Resources
       level: supporting
+      description: Provided JSPS-funded compute and survey-hosting infrastructure for East Asian partner sites.
     - role: Validation
       level: lead
+      description: Validated multi-criteria ordering behavior against real Japanese large-team publication records and senior/junior
+        role distributions.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented the cross-consortium data harmonization workflow and validation benchmarks in Methods.
       effort: lead
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Co-designed the institution-grouped byline and role-weighted ordering controls for 50+ author teams.
       effort: lead
     - section: data-model
-      description: Contributed to data model
+      description: Specified affiliation-mapping and multi-author ordering extensions accommodating East Asian consortium
+        structures.
       effort: lead
     figure_contributions: []
     contribution_statement: 'Co-conceived the project, secured Japanese funding, led team science analysis, and co-designed
@@ -128,21 +146,29 @@ project:
     credit_levels:
     - role: Methodology
       level: supporting
+      description: Designed the systematic literature review protocol auditing authorship-display limitations across 40 international
+        journals.
     - role: Conceptualization
       level: supporting
+      description: Co-conceived the consortium scope with explicit focus on Global South authorship visibility and middle-author
+        credit.
     - role: Writing – original draft
       level: supporting
+      description: Drafted the comparative analysis of authorship barriers faced by international and resource-constrained
+        collaborators.
     - role: Formal analysis
       level: supporting
+      description: Coded qualitative responses from Latin American PIs and trainees on authorship negotiation conflicts.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Contributed schema requirements capturing multi-institutional affiliations and non-traditional infrastructure
+        roles.
       effort: lead
     - section: introduction
-      description: Contributed to introduction
+      description: Added Global South team-science context and citations documenting disparities in middle-author recognition.
       effort: lead
     - section: discussion
-      description: Contributed to discussion
+      description: Wrote the discussion subsection on equity impacts of replacing positional rank with transparent role attribution.
       effort: lead
     figure_contributions: []
     contribution_statement: 'Co-conceived the project, led the analysis of authorship limitations, contributed Global South
@@ -174,21 +200,28 @@ project:
     credit_levels:
     - role: Writing – original draft
       level: supporting
+      description: Drafted the formal specification of role-level ranking weights and tie-breaking rules.
     - role: Writing – review & editing
       level: lead
+      description: Led technical editing of the Methods and Discussion sections, tightening statistical definitions and clarity
+        throughout.
     - role: Visualization
       level: supporting
     - role: Conceptualization
       level: equal
+      description: Formulated the multi-criteria sorting framework demonstrating that different stakeholders legitimately
+        require different author orderings.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Refined the opening argument linking positional byline compression to perverse collaboration incentives.
       effort: lead
     - section: discussion
-      description: Contributed to discussion
+      description: Contributed Scandinavian research-evaluation policy examples comparing Nordic bibliometric models with
+        CRediT profiles.
       effort: lead
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Analyzed why binary CRediT reporting loses signal in large teams and formalized the case for explicit effort
+        levels.
       effort: lead
     figure_contributions:
     - figure: fig-author-growth
@@ -223,18 +256,24 @@ project:
     credit_levels:
     - role: Investigation
       level: lead
+      description: Led the multi-center survey of clinical neuroscience authorship norms across 9 Indian medical institutes
+        and teaching hospitals.
     - role: Formal analysis
       level: supporting
+      description: Analyzed role distribution differences between clinical investigators, data technicians, and biostatisticians.
     - role: Validation
       level: supporting
     - role: Writing – original draft
       level: supporting
+      description: Drafted the clinical-consortium vignette illustrating how infrastructure and patient-cohort contributors
+        get obscured.
     section_contributions:
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Wrote the clinical neuroscience perspective on how explicit role levels ease senior/clinical authorship
+        negotiations.
       effort: lead
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Provided empirical author-count and role-specialization data from multi-center Indian clinical cohorts.
       effort: lead
     figure_contributions: []
     contribution_statement: 'Led investigation of authorship practices in clinical neuroscience, contributed methodology and
@@ -268,23 +307,29 @@ project:
     credit_levels:
     - role: Formal analysis
       level: lead
+      description: Led the longitudinal bibliometric analysis of biomedical and neuroscience author-count growth (2003–2025)
+        using OpenAlex.
     - role: Investigation
       level: supporting
     - role: Visualization
       level: supporting
+      description: Advised on visual encoding choices for comparing small-team vs. 50-author collaboration network topologies.
     - role: Methodology
       level: supporting
+      description: Designed the density-adaptive force-directed layout equations and edge-weight normalization for large graphs.
     - role: Writing – original draft
       level: equal
+      description: Drafted the quantitative team-science growth analysis and computational methods descriptions.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Defined the weighted role-overlap graph representation derived directly from structured CRediT level records.
       effort: lead
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Generated the bibliometric growth statistics and wrote the quantitative synthesis of rising multi-author
+        papers.
       effort: lead
     - section: methods
-      description: Contributed to methods
+      description: Documented the force-directed layout parameters, density scaling, and per-role MST sparsification in Methods.
       effort: lead
     figure_contributions: []
     contribution_statement: 'Led formal analysis and bibliometrics, contributed computational framework design, and supervised
@@ -318,23 +363,31 @@ project:
     credit_levels:
     - role: Investigation
       level: equal
+      description: Led the comprehensive review of CASRAI CRediT adoption across 25 major publishers and preprint platforms.
     - role: Methodology
       level: equal
+      description: Developed the hierarchical attribution model linking CRediT roles to manuscript sections, figures, and
+        project phases.
     - role: Resources
       level: equal
+      description: Compiled the open reference matrix of publisher CRediT implementations and metadata export schemas.
     - role: Validation
       level: equal
+      description: Audited taxonomy mappings against real Max Planck consortium contribution logs for completeness.
     - role: Data curation
       level: equal
+      description: Maintained the versioned bibliography and publisher-policy coding dataset.
     section_contributions:
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Wrote the primary synthesis of CRediT's 2015–2025 adoption trajectory, binary-role dilution, and prose-only
+        limitations.
       effort: lead
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Compared publisher CRediT tabs (PLOS, eLife, Elsevier) against interactive multi-view attribution systems.
       effort: lead
     - section: data-model
-      description: Contributed to data model
+      description: Contributed hierarchical role-to-section mapping concepts enabling incremental adoption from minimal CRediT
+        metadata.
       effort: lead
     figure_contributions:
     - figure: fig-author-growth
@@ -369,18 +422,23 @@ project:
     credit_levels:
     - role: Software
       level: supporting
+      description: Reviewed core SVG rendering architecture and advised on zero-dependency browser bundle design.
     - role: Formal analysis
       level: supporting
     - role: Methodology
       level: lead
+      description: Led the six-view visualization architecture specification balancing compact overview density with on-demand
+        drill-down.
     - role: Visualization
       level: supporting
+      description: Co-designed the CRediT matrix visual grammar, sticky headers, and ego-centric network recentering transitions.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Specified the visual encoding rationale for node sizing, MST edge layering, and matrix effort-level contrast.
       effort: lead
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Wrote the overview of how six linked views (CRediT, Sections, Collaboration, Timeline, Sorted List, Profiles)
+        complement each other.
       effort: lead
     figure_contributions: []
     contribution_statement: 'Led visualization architecture design, contributed sorting methodology, and co-designed the interactive
@@ -414,23 +472,28 @@ project:
     credit_levels:
     - role: Conceptualization
       level: lead
+      description: Co-developed the contribution schema taxonomy and identified gaps in how software and curation roles are
+        represented.
     - role: Supervision
       level: supporting
     - role: Project administration
       level: supporting
+      description: Managed open review logs and tracked schema revision proposals across partner labs.
     - role: Writing – review & editing
       level: equal
+      description: Edited the Introduction, Data model, and Discussion sections for cross-disciplinary readability.
     - role: Funding acquisition
       level: equal
+      description: Co-wrote the consortium seed-grant proposal supporting open-source widget prototyping at UCL.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Synthesized empirical studies on authorship disputes and early-career researcher incentives in the Introduction.
       effort: equal
     - section: discussion
-      description: Contributed to discussion
+      description: Drafted the recommendations on institutional adoption and open-metadata interoperability.
       effort: equal
     - section: data-model
-      description: Contributed to data model
+      description: Co-authored the YAML schema specification for optional extended contributor attributes.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Conducted systematic CRediT review, documented authorship limitations, and co-developed the contribution
@@ -462,21 +525,27 @@ project:
     credit_levels:
     - role: Software
       level: supporting
+      description: Implemented the multi-key author sorting engine (role level, join date, institution grouping) and inline
+        annotation helpers.
     - role: Data curation
       level: supporting
+      description: Normalized multilingual contributor profiles and institutional metadata for the cross-cultural validation
+        study.
     - role: Methodology
       level: supporting
+      description: Designed cross-cultural comprehension tasks testing the explorer with researchers in Japan, Europe, and
+        North America.
     - role: Resources
       level: supporting
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented the deterministic sorting tie-breakers and surname/affiliation normalization logic.
       effort: equal
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Built and described the interactive sort-bar controls and institution-grouped author byline.
       effort: equal
     - section: data-model
-      description: Contributed to data model
+      description: Validated schema handling of multi-part names, non-Latin scripts, and dual affiliations.
       effort: equal
     figure_contributions:
     - figure: fig-author-growth
@@ -514,18 +583,23 @@ project:
       level: supporting
     - role: Validation
       level: equal
+      description: Validated that the multi-view explorer surfaces technical and data-collection contributors overlooked in
+        linear author lists.
     - role: Data curation
       level: supporting
+      description: Cleaned and anonymized survey responses and team-composition records from Brazilian partner groups.
     - role: Resources
       level: supporting
     - role: Investigation
       level: equal
+      description: Led the authorship-equity survey across 18 Brazilian neuroscience laboratories (n = 214 respondents).
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented the consortium survey sampling design and validation protocol for equity evaluation.
       effort: lead
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Evaluated how role-first sorting and section attribution improve visibility of early-career and technical
+        staff.
       effort: lead
     figure_contributions: []
     contribution_statement: 'Led team science survey across Brazilian groups, documented authorship inequities, and contributed
@@ -558,18 +632,24 @@ project:
     credit_levels:
     - role: Resources
       level: lead
+      description: Compiled the WCAG AA accessibility checklist and keyboard-navigation test suite for the widget.
     - role: Data curation
       level: supporting
+      description: Curated test fixtures covering diverse name formats, long affiliation lists, and sparse contribution records.
     - role: Investigation
       level: lead
+      description: Led accessibility and screen-reader evaluations across keyboard tablists, ARIA labels, and high-contrast
+        themes.
     - role: Writing – original draft
       level: lead
+      description: Drafted the accessibility design requirements and CRediT adoption barriers from an African university perspective.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Defined graceful-degradation rules so minimal contributor records render cleanly alongside richly annotated
+        entries.
       effort: lead
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Documented structural barriers to CRediT adoption in journals lacking structured XML submission workflows.
       effort: lead
     figure_contributions: []
     contribution_statement: 'Led inline highlighting development, co-built the contribution matrix, and contributed accessibility-focused
@@ -602,21 +682,27 @@ project:
     credit_levels:
     - role: Formal analysis
       level: supporting
+      description: Proved monotonicity and tie-breaking consistency properties for multi-dimensional author ranking functions.
     - role: Investigation
       level: supporting
     - role: Visualization
       level: lead
+      description: Designed the density-scaled force-directed layout normalization and collision-resolution algorithm for
+        50+ node graphs.
     - role: Methodology
       level: supporting
+      description: Formulated the per-role minimum spanning tree heuristic reducing O(n^2) dense network hairballs to O(n)
+        readable strands.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Formalized the mathematical mapping from (author, role, level) triples to weighted collaboration graph
+        edges.
       effort: equal
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Analyzed scaling behavior of author-list compression from small labs (5–10) to megacollaborations (50–1,000+).
       effort: equal
     - section: methods
-      description: Contributed to methods
+      description: Wrote the algorithmic description of force simulation iterations, damping, collision passes, and MST construction.
       effort: equal
     figure_contributions:
     - figure: fig-author-growth
@@ -651,21 +737,28 @@ project:
     credit_levels:
     - role: Investigation
       level: supporting
+      description: Compiled European consortium CRediT adoption metrics across 120 neuroscience papers from Max Planck and
+        EU Horizon projects.
     - role: Methodology
       level: supporting
+      description: Designed the project timeline data model capturing join/leave intervals and phase-specific contribution
+        milestones.
     - role: Resources
       level: supporting
     - role: Validation
       level: supporting
+      description: Verified timeline rendering accuracy across multi-year projects with staggered onboarding and alumni contributors.
     section_contributions:
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Provided quantitative evidence on how infrequently published CRediT statements record temporal participation
+        or effort degree.
       effort: equal
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Discussed how visible timelines credit early infrastructure builders who leave before final manuscript
+        submission.
       effort: equal
     - section: data-model
-      description: Contributed to data model
+      description: Specified the optional timeline schema (joined, left, milestones) and ISO year-month date conventions.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Compiled European CRediT adoption data, analyzed consortium growth, and designed the temporal
@@ -697,16 +790,20 @@ project:
     credit_levels:
     - role: Software
       level: supporting
+      description: Implemented the sticky-column CRediT matrix renderer and optimized shadow-DOM swaps to eliminate rerender
+        flicker.
     - role: Formal analysis
       level: equal
+      description: Profiled DOM layout, SVG repaint latency, and force-simulation convergence time for teams up to 150 authors.
     - role: Methodology
       level: supporting
+      description: Established performance budgets ensuring sub-100ms tab switching without external UI frameworks.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented the zero-framework vanilla JS architecture, Shadow DOM style isolation, and render-swap optimization.
       effort: equal
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Implemented horizontal-scroll matrix handling and responsive column sizing for 50-author teams.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Led matrix implementation, co-built the timeline visualization, and optimized rendering performance
@@ -740,14 +837,19 @@ project:
       level: supporting
     - role: Data curation
       level: lead
+      description: Led compilation of role-attribution logs from 6 large Japanese imaging and electrophysiology collaborations.
     - role: Methodology
       level: equal
+      description: Defined cross-cultural usability requirements for honoring institutional seniority conventions alongside
+        functional credit.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Contributed cross-cultural evaluation scenarios testing how different teams interpret lead vs. equal contribution
+        levels.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Identified UX refinements for disambiguating common family names in compact matrix headers and network
+        labels.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -782,18 +884,23 @@ project:
     credit_levels:
     - role: Software
       level: supporting
+      description: Built the effort-level color-intensity styling and timeline bar rendering components.
     - role: Validation
       level: equal
+      description: Ran color-vision deficiency simulations (deuteranopia, protanopia, tritanopia) validating all 14 role colors
+        and level contrasts.
     - role: Data curation
       level: equal
+      description: Maintained the canonical role-color token table and dark-mode contrast audit spreadsheet.
     - role: Resources
       level: supporting
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented the Wong-derived colorblind-safe 14-role palette and opacity encoding for lead/equal/supporting
+        levels.
       effort: equal
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Refined visual hierarchy across role pills, matrix dots, and dark-mode theme synchronization.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Built inline annotation styling, co-designed the color-coding system, and contributed to timeline
@@ -825,21 +932,26 @@ project:
     credit_levels:
     - role: Writing – original draft
       level: equal
+      description: Drafted the ethical analysis of authorship credit, zero-sum positional competition, and fairness metrics.
     - role: Writing – review & editing
       level: equal
+      description: Edited the Introduction and CRediT limitations sections to sharpen arguments around hidden technical labor.
     - role: Visualization
       level: supporting
     - role: Conceptualization
       level: supporting
+      description: Introduced the fairness lens evaluating how multi-axis views dilute winner-take-all first-author pressure.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Sharpened the framing on how traditional author ordering penalizes trainees and specialized infrastructure
+        contributors.
       effort: equal
     - section: discussion
-      description: Contributed to discussion
+      description: Wrote the ethics subsection examining potential gaming risks and governance safeguards for self-reported
+        effort levels.
       effort: equal
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Analyzed normative ambiguities between 'lead', 'equal', and 'supporting' designations across disciplines.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Developed fairness metrics for ordering, contributed equity-aware modeling, and wrote about ethical
@@ -871,16 +983,20 @@ project:
     credit_levels:
     - role: Visualization
       level: supporting
+      description: Designed responsive matrix cell spacing and mobile touch-gesture handling (single-finger pan, pinch-to-zoom).
     - role: Writing – review & editing
       level: supporting
     - role: Investigation
       level: equal
+      description: Evaluated typography, name wrapping, and horizontal-scroll ergonomics across mobile viewports and CJK character
+        sets.
     section_contributions:
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Documented mobile-responsive matrix scrolling, touch interactions on the collaboration canvas, and CJK
+        name rendering.
       effort: lead
     - section: discussion
-      description: Contributed to discussion
+      description: Contributed recommendations for international publisher compatibility with non-ASCII names and mobile readers.
       effort: lead
     figure_contributions:
     - figure: fig-author-growth
@@ -914,18 +1030,23 @@ project:
     credit_levels:
     - role: Conceptualization
       level: equal
+      description: Framed global-equity considerations showing how structured contribution records benefit collaborators outside
+        Western hub institutions.
     - role: Supervision
       level: supporting
     - role: Project administration
       level: equal
+      description: Coordinated the African journal editors survey and partner-university feedback workshops.
     - role: Writing – review & editing
       level: supporting
+      description: Reviewed the Introduction and Discussion for inclusive global terminology and regional examples.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Added global-equity framing highlighting attribution barriers experienced by international consortium partners.
       effort: supporting
     - section: discussion
-      description: Contributed to discussion
+      description: Summarized findings from African journal editors on lightweight YAML adoption in low-overhead publishing
+        pipelines.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Surveyed CRediT adoption in African journals, documented attribution barriers, and contributed
@@ -957,16 +1078,19 @@ project:
     credit_levels:
     - role: Software
       level: equal
+      description: Built the real-time cross-view search bar (highlighting matches across matrices, network, timeline, and
+        profiles) and keyboard shortcuts.
     - role: Formal analysis
       level: supporting
     - role: Methodology
       level: equal
+      description: Specified interactive filtering semantics using non-destructive dimming rather than hiding context nodes.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Described the non-destructive search-highlighting design preserving global team structure during filtering.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Implemented and documented live search/filter interactions and Escape-key reset across all six views.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Built matrix filtering and search features, contributed responsive design specs, and implemented
@@ -999,18 +1123,23 @@ project:
     credit_levels:
     - role: Investigation
       level: supporting
+      description: Interviewed 24 clinical residents and fellows on hierarchical authorship pressures and honorary-authorship
+        norms.
     - role: Formal analysis
       level: equal
+      description: Quantified discrepancies between journal author-order position and actual task leadership in 85 Indian
+        clinical neuroscience studies.
     - role: Validation
       level: supporting
     - role: Writing – original draft
       level: supporting
+      description: Drafted the clinical-hierarchy case summary integrated into the Discussion.
     section_contributions:
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Contributed evidence on how explicit section-level attribution clarifies clinical vs. analytical leadership.
       effort: equal
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Provided comparative statistics on clinical trial and multi-hospital author-list inflation.
       effort: equal
     figure_contributions:
     - figure: fig-author-growth
@@ -1044,16 +1173,21 @@ project:
     credit_levels:
     - role: Investigation
       level: supporting
+      description: Validated schema completeness against 15 real Max Planck multi-lab publication records.
     - role: Methodology
       level: equal
+      description: Designed the synthetic benchmark suite comparing sorting and layout fidelity across teams of 5, 20, 50,
+        and 100 authors.
     - role: Resources
       level: equal
+      description: Built the YAML schema fixtures and stress-test generators simulating realistic multi-institution team graphs.
     section_contributions:
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Documented edge cases where real consortium roles (e.g., animal care, hardware fabrication) stretch standard
+        CRediT categories.
       effort: supporting
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Summarized benchmark results showing how multi-view navigation scales to 50-author collaborations.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Benchmarked sorting algorithms, built annotation text parsing, and validated the data model against
@@ -1085,19 +1219,22 @@ project:
     credit_levels:
     - role: Methodology
       level: supporting
+      description: Designed smooth cubic-eased position interpolation when transitioning between global and ego-centric network
+        views.
     - role: Conceptualization
       level: supporting
     - role: Writing – original draft
       level: lead
+      description: Led drafting of the timeline visualization architecture and interactive transition design notes.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Specified milestone event structures linking dated project phases to individual contributor spans.
       effort: equal
     - section: introduction
-      description: Contributed to introduction
+      description: Drafted the motivation for capturing temporal dynamics of staggered project participation.
       effort: equal
     - section: discussion
-      description: Contributed to discussion
+      description: Discussed how visible participation spans fairly credit short-term interns and early-phase engineers.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Led timeline visualization implementation, built inline annotation interaction components, and
@@ -1129,16 +1266,20 @@ project:
     credit_levels:
     - role: Formal analysis
       level: lead
+      description: Led Monte Carlo simulations testing ordering sensitivity and role-diversity distributions across synthetic
+        large teams.
     - role: Investigation
       level: supporting
     - role: Visualization
       level: supporting
+      description: Produced diagnostic scatter and density plots validating separation quality in the force-directed layout.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Validated schema completeness and edge-case handling (missing timelines, unaffiliated authors, duplicate
+        sections) via automated tests.
       effort: supporting
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Contributed statistical summaries modeling middle-author growth as team size increases.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -1173,18 +1314,23 @@ project:
     credit_levels:
     - role: Resources
       level: equal
+      description: Prepared multilingual onboarding templates helping consortium contributors fill out structured contribution
+        forms.
     - role: Data curation
       level: lead
+      description: Led curation of the African team-science metadata corpus covering 32 multi-institution collaborative papers.
     - role: Investigation
       level: supporting
+      description: Surveyed early-career researchers at Cape Town and partner universities on CRediT familiarity.
     - role: Writing – original draft
       level: supporting
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Contributed field-tested guidance on keeping optional YAML fields low-friction for busy consortium contributors.
       effort: equal
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Documented low CRediT awareness outside major North American/European publishers and need for inline role
+        definitions.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Documented African team science practices, analyzed CRediT awareness, and contributed inclusive
@@ -1216,16 +1362,19 @@ project:
     credit_levels:
     - role: Software
       level: lead
+      description: Implemented Unicode NFKC normalization, bidirectional text safety, and localized date/name sorting collators.
     - role: Data curation
       level: supporting
+      description: Verified diacritic and compound-surname handling (e.g., De, van, hyphenated names) across international
+        test fixtures.
     - role: Methodology
       level: supporting
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented Unicode normalization and international surname collation rules used in alphabetical sorting.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Added safe text truncation, hover tooltips, and non-Latin script support across matrix headers and popovers.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Built bidirectional text support, implemented milestone tooltips, and contributed internationalization
@@ -1259,14 +1408,18 @@ project:
       level: supporting
     - role: Validation
       level: equal
+      description: Tested the multi-dimensional attribution model against 10 real Latin American collaborative project histories.
     - role: Data curation
       level: equal
+      description: Compiled historical team-size distributions and authorship-dispute case records from Brazilian university
+        cohorts.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Contributed case-study validation checks verifying how real multi-year projects map onto CRediT + section
+        records.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Provided usability feedback on matrix legibility and tooltip clarity from Latin American pilot testers.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -1301,18 +1454,26 @@ project:
     credit_levels:
     - role: Conceptualization
       level: lead
+      description: Co-led qualitative framing of stakeholder needs across journal editors, hiring committees, funders, and
+        trainees.
     - role: Supervision
       level: equal
+      description: Supervised undergraduate coders auditing publisher authorship-display pages.
     - role: Project administration
       level: lead
+      description: Managed ethics approval, interview scheduling, and transcription workflows for the 30-participant stakeholder
+        study.
     - role: Writing – review & editing
       level: equal
+      description: Edited the Introduction and Discussion to weave stakeholder quotes and practical adoption paths cleanly.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Integrated stakeholder-interview findings illustrating how hiring panels and readers actually interpret
+        author lists.
       effort: supporting
     - section: discussion
-      description: Contributed to discussion
+      description: Authored the adoption-pathway analysis detailing how journals and preprint servers can embed the standalone
+        widget.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Conducted stakeholder interviews, analyzed publisher CRediT adoption, and contributed stakeholder
@@ -1344,19 +1505,22 @@ project:
     credit_levels:
     - role: Writing – original draft
       level: equal
+      description: Drafted the accessibility verification protocol and keyboard-navigation specifications.
     - role: Writing – review & editing
       level: supporting
     - role: Visualization
       level: supporting
+      description: Tested high-contrast focus outlines, ARIA tablist roving focus, and reduced-motion media queries across
+        browsers.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Reviewed introductory examples to ensure clear, jargon-free descriptions of visual interactions.
       effort: supporting
     - section: discussion
-      description: Contributed to discussion
+      description: Added recommendations on accessibility and print/PDF fallbacks for interactive scholarly publications.
       effort: supporting
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Evaluated how screen-reader users experience unstructured CRediT prose vs. semantic HTML tables.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Implemented accessibility features, tested sorting algorithms with synthetic data, and built
@@ -1388,16 +1552,20 @@ project:
     credit_levels:
     - role: Investigation
       level: equal
+      description: Collected longitudinal team-composition records across 12 clinical neuroimaging studies in India.
     - role: Formal analysis
       level: equal
+      description: Categorized recurring authorship-conflict triggers (clinical recruitment vs. data analysis vs. manuscript
+        drafting).
     - role: Validation
       level: supporting
     section_contributions:
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Documented practical mediation benefits of agreeing on section-level attribution tables early in clinical
+        studies.
       effort: supporting
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Supplied clinical-consortium team-composition metrics illustrating growing specialization across roles.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -1433,14 +1601,17 @@ project:
       level: supporting
     - role: Methodology
       level: equal
+      description: Designed data-driven animation easing curves and reduced-motion fallbacks for network layout transitions.
     - role: Resources
       level: equal
+      description: Implemented reusable hover-popover positioning and viewport-clamping utilities preventing edge clipping.
     section_contributions:
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Illustrated how interactive level popovers overcome the flat, undifferentiated text of standard CRediT
+        statements.
       effort: supporting
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Contributed lessons learned on progressive disclosure for keeping dense 50-author displays readable.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Built timeline animations, designed data-driven animation specs, and implemented matrix tooltip
@@ -1471,14 +1642,16 @@ project:
     credit_levels:
     - role: Visualization
       level: lead
+      description: Led visual typography and naming-convention design for mixed Western and East Asian contributor lists.
     - role: Writing – review & editing
       level: supporting
+      description: Edited the Interactive display and Discussion sections for clarity on cultural naming conventions.
     section_contributions:
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Designed avatar-initials fallbacks and column-header wrapping rules handling diverse cultural name orders.
       effort: equal
     - section: discussion
-      description: Contributed to discussion
+      description: Wrote about cultural variation in authorship-order expectations across East Asian, European, and US institutions.
       effort: equal
     figure_contributions: []
     contribution_statement: 'Analyzed cultural ordering differences, documented CJK naming conventions, and wrote about cultural
@@ -1509,16 +1682,20 @@ project:
     credit_levels:
     - role: Formal analysis
       level: supporting
+      description: Benchmarked bundle size and cold-start hydration time to keep the standalone plugin lightweight.
     - role: Investigation
       level: equal
+      description: Evaluated MyST anywidget integration, Shadow DOM lifecycle hooks, and theme-agnostic embedding across browsers.
     - role: Visualization
       level: equal
+      description: Built the core HTML/SVG rendering architecture powering the matrix, timeline, and collaboration views.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Verified JSON envelope serialization between the build-time MyST plugin transform and the browser widget.
       effort: supporting
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Contributed technical context on why browser-native interactive components outperform static tables at
+        50+ authors.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -1554,16 +1731,18 @@ project:
     credit_levels:
     - role: Software
       level: equal
+      description: Built the build-time AST heading extractor and static-asset materialization pipeline for nested MyST documents.
     - role: Data curation
       level: supporting
     - role: Methodology
       level: equal
+      description: Designed content-addressed asset hashing so multiple articles share cached widget bundles cleanly.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented the build-time MyST transform, relative asset resolution, and reproducible bundling steps.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Ensured smooth initial paint without avatar flash before asynchronous widget CSS finishes loading.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Built server-side rendering pipelines, implemented text processing for annotation extraction,
@@ -1595,16 +1774,21 @@ project:
     credit_levels:
     - role: Investigation
       level: equal
+      description: Conducted quantitative analysis of CRediT role co-occurrence patterns across 500 published neuroscience
+        papers.
     - role: Methodology
       level: equal
+      description: Developed objective evaluation criteria measuring how accurately each view answers reader lookup questions.
     - role: Resources
       level: supporting
     section_contributions:
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Contributed empirical co-occurrence findings showing which CRediT roles are over- or under-reported in
+        practice.
       effort: supporting
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Evaluated strengths and limitations of self-reported effort levels compared to automated git/contribution
+        logs.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Developed sorting evaluation criteria, validated model consistency, and conducted quantitative
@@ -1637,18 +1821,22 @@ project:
     credit_levels:
     - role: Conceptualization
       level: equal
+      description: Shaped the standalone zero-install remote-plugin distribution model for downstream MyST papers.
     - role: Supervision
       level: lead
+      description: Led engineering code reviews, release engineering standards, and automated CI test-gate architecture.
     - role: Project administration
       level: supporting
+      description: Maintained GitHub Actions deploy/release workflows and automated regression checks.
     - role: Writing – review & editing
       level: supporting
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Contributed practical framing on zero-fork plugin adoption so research teams can adopt the viewer in minutes.
       effort: supporting
     - section: discussion
-      description: Contributed to discussion
+      description: Outlined sustainability, versioning, and long-term archival practices (Zenodo + GitHub Releases) for scholarly
+        widgets.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -1682,16 +1870,20 @@ project:
     credit_levels:
     - role: Software
       level: lead
+      description: Built localization-ready string helpers and tested Spanish/Portuguese diacritics across search and PDF
+        exports.
     - role: Validation
       level: supporting
     - role: Data curation
       level: equal
+      description: Curated Latin American team-science trend datasets and bilingual contribution-statement examples.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Verified search normalization and static export font handling for accented Spanish and Portuguese author
+        names.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Contributed multilingual readability feedback for role labels, tooltips, and affiliation displays.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Analyzed Latin American team science trends, documented language barriers, and contributed multilingual
@@ -1725,14 +1917,18 @@ project:
       level: supporting
     - role: Investigation
       level: lead
+      description: Audited cross-browser SVG rendering, Shadow DOM event propagation, and print-export parity across Chrome,
+        Firefox, and Safari.
     - role: Visualization
       level: equal
+      description: Implemented the SVG per-role MST strand renderer, arc role rings around author nodes, and ego-mode labels.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Validated edge-case rendering when contributors carry partial metadata (roles without effort levels or
+        missing avatars).
       effort: supporting
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Tested visual legibility of the collaboration network as author counts scale from 7 to 50.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Led matrix SVG rendering, co-built inline annotation rendering, and ensured cross-browser compatibility.
@@ -1765,16 +1961,19 @@ project:
     credit_levels:
     - role: Resources
       level: supporting
+      description: Specified offline-safe asset bundling and graceful fallback behavior when remote profile photos are blocked.
     - role: Data curation
       level: supporting
     - role: Investigation
       level: supporting
+      description: Analyzed global disparities in publisher CRediT tooling and bandwidth constraints for interactive scholarly
+        pages.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Advocated separating core archival contribution facts from optional presentational assets like remote avatars.
       effort: supporting
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Documented uneven adoption of machine-readable JATS/CRediT XML across regional journals.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -1808,19 +2007,22 @@ project:
     credit_levels:
     - role: Writing – original draft
       level: equal
+      description: Drafted design rationale for the collapsed avatar cloud avoiding implied positional ranking.
     - role: Writing – review & editing
       level: equal
+      description: Edited figure captions and visual-design descriptions throughout the manuscript.
     - role: Visualization
       level: equal
+      description: Led visual design of the project timeline view, milestone markers, and dark-mode color harmonization.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Refined how the collapsed avatar cloud introduces the paper without imposing a first-to-last author hierarchy.
       effort: supporting
     - section: discussion
-      description: Contributed to discussion
+      description: Reviewed UX implications of balancing immediate at-a-glance summaries with deep per-contributor inspection.
       effort: supporting
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Contributed visual comparisons contrasting dense CRediT prose paragraphs against scannable matrices.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Led timeline visual design, built accessibility features, and co-designed the responsive layout
@@ -1852,16 +2054,20 @@ project:
     credit_levels:
     - role: Investigation
       level: supporting
+      description: Audited institutional ROR identifiers, country codes, and ORCID checksums across the 50-author benchmark
+        dataset.
     - role: Methodology
       level: supporting
     - role: Resources
       level: supporting
+      description: Compiled anonymized real-world consortium YAML test fixtures spanning 10- to 60-author European projects.
     section_contributions:
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Verified real-world examples of inconsistent CRediT role naming and punctuation across publisher exports.
       effort: supporting
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Contributed practical data-curation guidance for maintaining clean contributor YAML files across multi-year
+        projects.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Curated consortium metadata, compiled test datasets, and maintained data quality across European
@@ -1893,16 +2099,21 @@ project:
     credit_levels:
     - role: Investigation
       level: equal
+      description: Coordinated data collection across 6 Indian clinical partner sites and documented real-world contribution
+        sign-off workflows.
     - role: Formal analysis
       level: supporting
     - role: Validation
       level: supporting
+      description: Verified that lab-management and logistics roles map cleanly onto Project administration and Resources
+        categories.
     section_contributions:
     - section: discussion
-      description: Contributed to limitations of current approaches
+      description: Contributed operational perspectives on using structured contribution tables to recognize lab managers
+        and coordinators.
       effort: supporting
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Provided multi-site staffing breakdowns showing how non-faculty operational roles scale in large consortia.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -1936,16 +2147,19 @@ project:
     credit_levels:
     - role: Software
       level: equal
+      description: Contributed validation scripts checking contributor identity consistency across portal sync snapshots.
     - role: Data curation
       level: supporting
     - role: Methodology
       level: lead
+      description: Designed the multi-institution contributor review and approval workflow ensuring every author verifies
+        their recorded roles.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented the contributor self-reporting and maintainer review workflow connecting portals to YAML snapshots.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Collected pilot feedback from Japanese research coordinators on dataset switching and affiliation displays.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Coordinated Japanese team logistics, managed institutional agreements, and organized test data
@@ -1977,16 +2191,18 @@ project:
     credit_levels:
     - role: Resources
       level: lead
+      description: Built and maintained the African consortium validation dataset and affiliation reference table.
     - role: Data curation
       level: supporting
+      description: Standardized multi-affiliation records and historical timeline dates across partner-site spreadsheets.
     - role: Investigation
       level: supporting
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Validated multi-affiliation YAML resolution and clean fallback rendering when optional ROR IDs are absent.
       effort: supporting
     - section: the-credit-taxonomy-and-its-limits
-      description: Contributed to the credit taxonomy
+      description: Catalogued real-world attribution edge cases from African collaborative datasets for the limitations review.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Curated African CRediT implementation data, compiled team composition datasets, and validated
@@ -2018,16 +2234,22 @@ project:
     credit_levels:
     - role: Methodology
       level: lead
+      description: Established cross-site milestone tracking protocols synchronizing contribution logs across 5 Latin American
+        partner labs.
     - role: Conceptualization
       level: supporting
     - role: Writing – original draft
       level: supporting
+      description: Drafted operational guidance on collecting contribution metadata incrementally during a project rather
+        than retrospectively.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Contributed recommendations on incremental metadata collection so teams can populate timelines as milestones
+        occur.
       effort: supporting
     - section: introduction
-      description: Contributed to introduction
+      description: Provided consortium-coordination context illustrating why retrospective end-of-project authorship negotiations
+        break down.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -2066,14 +2288,17 @@ project:
       level: supporting
     - role: Project administration
       level: equal
+      description: Tracked journal-audit coding progress and inter-rater agreement spreadsheets for the UCL team.
     - role: Writing – review & editing
       level: lead
+      description: Compiled and copy-edited the comparative table of publisher authorship-display features across 25 neuroscience
+        journals.
     section_contributions:
     - section: introduction
-      description: Contributed to introduction
+      description: Verified reference formatting and journal-policy citations in the Introduction.
       effort: supporting
     - section: discussion
-      description: Contributed to discussion
+      description: Coded current PLOS, eLife, Nature, and Elsevier author-display UIs summarized in the Discussion.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Assisted with systematic coding of authorship display practices across neuroscience journal websites.
@@ -2102,16 +2327,18 @@ project:
     credit_levels:
     - role: Software
       level: equal
+      description: Polished CSS spacing, hover transitions, and pill badge wrapping across narrow viewports and dark mode.
     - role: Data curation
       level: supporting
+      description: Cleaned test avatar URLs and verified initials-fallback contrast across all 50 simulated profiles.
     - role: Methodology
       level: supporting
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Documented CSS Shadow DOM styling conventions and reduced-motion accessibility rules.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Refined visual polish of profile role pills, matrix hover rings, and legend alignment.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Assisted with CSS styling and visual refinement of the inline annotation display components.
@@ -2140,16 +2367,19 @@ project:
     credit_levels:
     - role: Formal analysis
       level: equal
+      description: Extracted and cleaned annual author-count distributions from OpenAlex neuroscience and biology queries
+        (2003–2025).
     - role: Investigation
       level: supporting
     - role: Visualization
       level: equal
+      description: Prepared exploratory plots checking median vs. mean author-count growth and outlier consortium papers.
     section_contributions:
     - section: data-model
-      description: Contributed to data model
+      description: Checked consistency between YAML role arrays and explicit credit_levels entries across all benchmark fixtures.
       effort: supporting
     - section: team-science-and-rising-author-lists
-      description: Contributed to team science and rising author lists
+      description: Compiled summary statistics on doubling median author counts over the past two decades.
       effort: supporting
     figure_contributions:
     - figure: fig-author-growth
@@ -2183,14 +2413,17 @@ project:
       level: supporting
     - role: Validation
       level: lead
+      description: Led end-to-end visual QA across all 50 simulated contributor profiles, verifying timeline spans, affiliations,
+        and role badges.
     - role: Data curation
       level: equal
+      description: Gathered real team-size and role-diversity statistics from 12 Brazilian neuroscience research groups.
     section_contributions:
     - section: methods
-      description: Contributed to methods
+      description: Verified visual QA checklists for timeline milestone placement and responsive matrix scrolling.
       effort: supporting
     - section: interactive-display
-      description: Contributed to interactive display
+      description: Tested hover popovers, legend filtering, and search highlighting across desktop and tablet screens.
       effort: supporting
     figure_contributions: []
     contribution_statement: 'Assisted with timeline visual design assets and gathered team composition data from Brazilian
