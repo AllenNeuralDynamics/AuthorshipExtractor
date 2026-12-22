@@ -1066,27 +1066,9 @@ function render({ model, el: rootEl }) {
     const countLabel = searchQuery
       ? `${matchCount} of ${sorted.length} highlighted`
       : `${sorted.length} authors`;
-    const titleNotesBtn = totalNotes > 0
-      ? el('button', {
-        type: 'button',
-        className: 'ae-title-notes-btn',
-        title: 'View all detailed contribution notes in Profiles',
-        onClick: () => {
-          hidePopover();
-          matrixSelection = null;
-          activeTab = 'profiles';
-          collapsedDuringSearch.clear();
-          for (const a of sorted) {
-            if (getAuthorNotes(a).count > 0) expandedProfiles.add(getAuthorKey(a));
-          }
-          rerender();
-        },
-      }, `📝 ${totalNotes} note${totalNotes === 1 ? '' : 's'}`)
-      : null;
     const titleBar = el('div', { className: 'ae-title-bar' },
       el('h3', { className: 'ae-title' }, 'Contributors'),
       el('span', { className: 'ae-title-count' }, countLabel),
-      titleNotesBtn,
       el('button', {
         className: 'ae-collapse-btn',
         onClick: () => { hidePopover(); expanded = false; rerender(); },
